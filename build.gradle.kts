@@ -2,6 +2,21 @@ plugins {
     id("com.gtnewhorizons.gtnhconvention")
 }
 
+// External release numbering (v6, v7, ...) is decoupled from the mod's internal version:
+// other mods declare numeric FML ranges for hodgepodge (e.g. Angelica requires
+// hodgepodge@[2.4.4,)), which a "v6" version string does not satisfy. Map the git tag
+// v<N> to the internal version <N>.0.0 (Tags.VERSION, mcmod.info, publishing metadata),
+// while artifact file names keep the external form Hodgepodge-v<N>.jar.
+val externalVersionMatch = Regex("""^v(\d+)$""").matchEntire(version.toString())
+if (externalVersionMatch != null) {
+    val releaseNumber = externalVersionMatch.groupValues[1]
+    version = "$releaseNumber.0.0"
+    extensions.extraProperties.set("modVersion", version.toString())
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        archiveVersion.convention("v$releaseNumber")
+    }
+}
+
 minecraft {
     //extraRunJvmArguments.add("-Dhodgepodge.debugtextures=true")
     //extraRunJvmArguments.add("-DquickPlaySingleplayer=latest")
