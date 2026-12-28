@@ -32,8 +32,13 @@ public final class FMLRelaunchLogHook {
     }
 
     private static boolean live(LoggerContext ctx) {
-        final LoggerContext.Status s = ctx.getStatus();
-        return s != LoggerContext.Status.STOPPING && s != LoggerContext.Status.STOPPED;
+        // LoggerContext.getStatus()/LoggerContext.Status only exist in log4j
+        // 2.0-beta9 (bundled with 1.7.10); newer log4j-core versions supplied by
+        // modern launch stacks removed them, crashing here with
+        // NoSuchMethodError. LifeCycle.isStarted() exists in both generations
+        // and matches the intent: reuse cached loggers only while their context
+        // is started, i.e. not stopping or stopped.
+        return ctx.isStarted();
     }
 
     static int cacheSize() {
