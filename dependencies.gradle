@@ -44,7 +44,8 @@ dependencies {
     transformedModCompileOnly(rfg.deobf("curse.maven:journeymap-32274:4500658"))
     transformedModCompileOnly("curse.maven:modular-powersuits-235442:2666986")
     transformedModCompileOnly(rfg.deobf("curse.maven:morpheus-69118:2280761"))
-    transformedModCompileOnly(deobf('https://dist.creeper.host/ichun/filespg/PortalGun-4.0.0-beta-6.jar'))
+    // PortalGun 4.0.0-beta-6 (same file that was previously fetched from dist.creeper.host)
+    transformedModCompileOnly(rfg.deobf("curse.maven:portal-gun-229084:2266997"))
     transformedModCompileOnly("curse.maven:travellers-gear-224440:2262113")
     transformedModCompileOnly(rfg.deobf("curse.maven:witchery-69673:2234410"))
     transformedModCompileOnly(rfg.deobf("curse.maven:ztones-224369:2223720"))
@@ -63,10 +64,12 @@ dependencies {
     // Contains an outdated copy of thaumcraft api that breaks class loading at runtime
     transformedModCompileOnly(rfg.deobf("curse.maven:pams-harvest-the-nether-231262:2241397"))
     transformedModCompileOnly(rfg.deobf("curse.maven:the-lord-of-the-rings-mod-legacy-423748:4091561"))
+    // (Liteloader) VoxelMap 1.7.0b, CurseForge file 2462146; notch-mapped, remapped via BON2 below
     transformedModCompileOnly(deobfNotch("https://mediafiles.forgecdn.net/files/2462/146/mod_voxelMap_1.7.0b_for_1.7.10.litemod"))
     transformedModCompileOnly(rfg.deobf("curse.maven:xaeros-world-map-317780:4716737"))
     transformedModCompileOnly(rfg.deobf("curse.maven:xaeros-minimap-263420:5637000"))
-    transformedModCompileOnly(deobf("https://forum.industrial-craft.net/core/attachment/4316-advancedsolarpanel-1-7-10-3-5-1-jar/"))
+    // AdvancedSolarPanels 1.7.10-3.5.1 (same jar that was previously fetched from the IC2 forum attachment URL)
+    transformedModCompileOnly(rfg.deobf("curse.maven:advsolar-362768:2885953"))
     transformedModCompileOnly(rfg.deobf("curse.maven:candycraft-251118:2330488"))
 
     devOnlyNonPublishable("com.github.GTNewHorizons:CoreTweaks:0.3.7-GTNH:dev")
@@ -80,21 +83,87 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.14.1"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    testImplementation("org.mockito:mockito-core:5.+")
+    // Pinned: a dynamic "5.+" version makes test builds non-reproducible; bump deliberately
+    testImplementation("org.mockito:mockito-core:5.25.0")
     testRuntimeOnly("it.unimi.dsi:fastutil:8.5.18")
 }
 
-// Replace when RFG support deobfuscation from notch mappings
+// Replace when RFG supports deobfuscation from notch mappings.
+//
+// VoxelMap's LiteLoader releases are obfuscated with the official (notch)
+// mappings, which RFG's SRG remapper cannot handle, so they are remapped with
+// BON2. Downloads and the BON2 run are registered as regular Gradle tasks
+// instead of happening at configuration time, so they participate in
+// up-to-date checking, caching and --offline builds like any other work.
+// File locations in the Gradle cache are unchanged from the previous
+// configuration-time implementation, so existing caches stay valid.
 
-import java.nio.file.Files
-import java.nio.file.Paths
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-// needed for deobfNotch exec
-interface InjectedExecOps {
-    @Inject //@javax.inject.Inject
-    ExecOperations getExecOps()
+// Downloads url to dest, failing on HTTP errors. The content is staged in a
+// temp file and only moved into place on success, so a failed download can
+// never leave a partial artifact that later builds mistake for a complete one.
+def downloadTo(String url, File dest) {
+    dest.parentFile.mkdirs()
+    File tmp = new File(dest.parentFile, dest.name + ".download")
+    URLConnection conn = new URL(url).openConnection()
+    conn.setRequestProperty("User-Agent", "Hodgepodge-build")
+    conn.connect()
+    if (conn instanceof HttpURLConnection) {
+        int code = (conn as HttpURLConnection).responseCode
+        if (code != HttpURLConnection.HTTP_OK) {
+            throw new GradleException("Failed to download ${url}: HTTP ${code}")
+        }
+    }
+    tmp.withOutputStream { out ->
+        conn.inputStream.withStream { input -> out << input }
+    }
+    if (dest.exists()) {
+        dest.delete()
+    }
+    if (!tmp.renameTo(dest)) {
+        throw new GradleException("Failed to move downloaded ${url} into place at ${dest}")
+    }
+}
+
+// Registers a task under name the first time it is requested and returns the
+// (shared) TaskProvider for later requests.
+def notchTask(String name, Class<?> type, Closure configure) {
+    Map<String, Object> registry = project.ext.has("deobfNotchTasks") ? project.ext.get("deobfNotchTasks") : [:]
+    if (!project.ext.has("deobfNotchTasks")) {
+        project.ext.set("deobfNotchTasks", registry)
+    }
+    if (!registry.containsKey(name)) {
+        registry.put(name, project.tasks.register(name, type, configure))
+    }
+    return registry.get(name)
+}
+
+// Registers (once per name) a task that downloads url to dest. When
+// expectedSize is given, the downloaded size is verified and a mismatch
+// fails the build instead of silently using a substituted/truncated file.
+def notchDownloadTask(String name, String url, File dest, Long expectedSize) {
+    return notchTask(name, DefaultTask, { task ->
+        task.inputs.property("url", url)
+        if (expectedSize != null) {
+            task.inputs.property("expectedSize", expectedSize)
+        }
+        task.outputs.file(dest)
+        task.doLast {
+            downloadTo(url, dest)
+            if (expectedSize != null && dest.length() != expectedSize) {
+                dest.delete()
+                throw new GradleException("Downloaded ${url} is ${dest.length()} bytes, expected ${expectedSize} bytes")
+            }
+        }
+    })
+}
+
+def notchTaskSuffix(String fileName) {
+    return fileName.split(/[^A-Za-z0-9]+/).findAll { it.length() > 0 }.collect { part ->
+        part.substring(0, 1).toUpperCase() + part.substring(1)
+    }.join("")
 }
 
 def deobfNotch(String sourceURL) {
@@ -128,79 +197,78 @@ def deobfNotch(String sourceURL) {
 
 def deobfNotch(String sourceURL, String rawFileName) {
     String bon2Version = "2.5.1"
+    // Size of BON2-2.5.1-CUSTOM-all.jar in the 2.5.1 GitHub release (asset
+    // metadata); verified after download so a substituted/truncated tool jar
+    // fails the build instead of being executed.
+    long bon2Size = 722726L
     String fileName = URLDecoder.decode(rawFileName, "UTF-8")
-    String cacheDir = "$project.gradle.gradleUserHomeDir/caches"
-    String bon2Dir = "$cacheDir/forge_gradle/deobf"
-    String bon2File = "$bon2Dir/BON2-${bon2Version}.jar"
-    String obfFile = "$cacheDir/modules-2/files-2.1/${fileName}.jar"
-    String deobfFile = "$cacheDir/modules-2/files-2.1/${fileName}-deobf.jar"
+    String mcVer = project.findProperty("minecraftVersion").toString()
 
-    if (file(deobfFile).exists()) {
-        return files(deobfFile)
+    // Keep the historical Gradle-cache locations so existing caches stay valid.
+    String cacheDir = "${project.gradle.gradleUserHomeDir}/caches"
+    File bon2Dir = new File(cacheDir, "forge_gradle/deobf")
+    File bon2File = new File(bon2Dir, "BON2-${bon2Version}.jar")
+    File obfFile = new File("$cacheDir/modules-2/files-2.1/${fileName}.jar")
+    File deobfFile = new File("$cacheDir/modules-2/files-2.1/${fileName}-deobf.jar")
+
+    // The notch mappings always come from the remote FML mappings (see the
+    // remoteMappings property in gradle.properties). channel/mappingsVersion
+    // are only used by RFG's own SRG deobfuscation and deobfParams, not here.
+    String remoteMappings = project.hasProperty("remoteMappings") ? project.remoteMappings.toString() : "https://raw.githubusercontent.com/MinecraftForge/FML/1.7.10/conf/"
+    if (!remoteMappings) {
+        throw new GradleException("deobfNotch requires the 'remoteMappings' property (MCP mappings URL) to be set")
     }
+    String mappingsId = "${project.findProperty("forgeVersion").toString().split("\\.")[3]}-${mcVer}"
+    String mappingsVer = "snapshot_${mappingsId}"
+    File mappingsZip = new File("$cacheDir/forge_gradle/maven_downloader/de/oceanlabs/mcp/mcp_snapshot_nodoc/${mappingsId}/mcp_snapshot_nodoc-${mappingsId}.zip")
+    File fieldsCsv = new File(bon2Dir, "data/fields.csv")
+    File methodsCsv = new File(bon2Dir, "data/methods.csv")
 
-    String mappingsVer
-    String remoteMappings = project.hasProperty('remoteMappings') ? project.remoteMappings : 'https://raw.githubusercontent.com/MinecraftForge/FML/1.7.10/conf/'
-    if (remoteMappings) {
-        String id = "${forgeVersion.split("\\.")[3]}-$minecraftVersion"
-        String mappingsZIP = "$cacheDir/forge_gradle/maven_downloader/de/oceanlabs/mcp/mcp_snapshot_nodoc/$id/mcp_snapshot_nodoc-${id}.zip"
+    String suffix = notchTaskSuffix(fileName)
 
-        zipMappings(mappingsZIP, remoteMappings, bon2Dir)
+    def downloadBon2 = notchDownloadTask("downloadBon2${notchTaskSuffix(bon2Version)}",
+        "https://github.com/GTNewHorizons/BON2/releases/download/${bon2Version}/BON2-${bon2Version}-CUSTOM-all.jar",
+        bon2File, bon2Size)
+    def downloadObf = notchDownloadTask("downloadNotch${suffix}", sourceURL, obfFile, null)
 
-        mappingsVer = "snapshot_$id"
-    } else {
-        mappingsVer = "${channel}_$mappingsVersion"
-    }
+    def fetchMappings = notchTask("fetchNotchMappings${notchTaskSuffix(mappingsId)}", DefaultTask, { task ->
+        task.inputs.property("remoteMappings", remoteMappings)
+        task.inputs.property("mappingsVer", mappingsVer)
+        task.outputs.file(mappingsZip)
+        task.outputs.file(fieldsCsv)
+        task.outputs.file(methodsCsv)
+        task.doLast {
+            downloadTo("${remoteMappings}fields.csv", fieldsCsv)
+            downloadTo("${remoteMappings}methods.csv", methodsCsv)
+            mappingsZip.parentFile.mkdirs()
+            ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(mappingsZip))
+            try {
+                zos.putNextEntry(new ZipEntry("fields.csv"))
+                fieldsCsv.withInputStream { input -> zos << input }
+                zos.closeEntry()
+                zos.putNextEntry(new ZipEntry("methods.csv"))
+                methodsCsv.withInputStream { input -> zos << input }
+                zos.closeEntry()
+            } finally {
+                zos.close()
+            }
+        }
+    })
 
-    download.run {
-        src "https://github.com/GTNewHorizons/BON2/releases/download/$bon2Version/BON2-$bon2Version-CUSTOM-all.jar"
-        dest bon2File
-        overwrite false
-    }
+    def deobf = notchTask("deobfNotch${suffix}", Exec, { Exec task ->
+        task.dependsOn(downloadBon2, downloadObf, fetchMappings)
+        task.workingDir(bon2Dir)
+        task.inputs.property("sourceURL", sourceURL)
+        task.inputs.property("mcVer", mcVer)
+        task.inputs.property("mappingsVer", mappingsVer)
+        task.inputs.file(bon2File)
+        task.inputs.file(obfFile)
+        task.inputs.file(mappingsZip)
+        task.inputs.file(fieldsCsv)
+        task.inputs.file(methodsCsv)
+        task.outputs.file(deobfFile)
+        task.commandLine('java', '-jar', bon2File.absolutePath, '--inputJar', obfFile.absolutePath, '--outputJar', deobfFile.absolutePath, '--mcVer', mcVer, '--mappingsVer', mappingsVer, '--notch')
+    })
 
-    download.run {
-        src sourceURL
-        dest obfFile
-        overwrite false
-    }
-
-    def injected = project.objects.newInstance(InjectedExecOps)
-    injected.execOps.exec {
-        commandLine 'java', '-jar', bon2File, '--inputJar', obfFile, '--outputJar', deobfFile, '--mcVer', minecraftVersion, '--mappingsVer', mappingsVer, '--notch'
-        workingDir bon2Dir
-    }
-
-    return files(deobfFile)
-}
-
-def zipMappings(String zipPath, String url, String bon2Dir) {
-    File zipFile = new File(zipPath)
-    if (zipFile.exists()) {
-        return
-    }
-
-    String fieldsCache = "$bon2Dir/data/fields.csv"
-    String methodsCache = "$bon2Dir/data/methods.csv"
-
-    download.run {
-        src "${url}fields.csv"
-        dest fieldsCache
-    }
-    download.run {
-        src "${url}methods.csv"
-        dest methodsCache
-    }
-
-    zipFile.getParentFile().mkdirs()
-    ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile))
-
-    zos.putNextEntry(new ZipEntry("fields.csv"))
-    Files.copy(Paths.get(fieldsCache), zos)
-    zos.closeEntry()
-
-    zos.putNextEntry(new ZipEntry("methods.csv"))
-    Files.copy(Paths.get(methodsCache), zos)
-    zos.closeEntry()
-
-    zos.close()
+    return project.files(deobfFile).builtBy(deobf)
 }
