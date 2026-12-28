@@ -26,9 +26,10 @@ public class DebugCommand extends CommandBase {
 
     // CommandBase defaults to permission level 0, which every player satisfies. These
     // subcommands allocate memory and flip global debug state, so restrict them to operators.
+    // (In 1.7.10 the level check lives in canCommandSenderUseCommand, as in vanilla commands.)
     @Override
-    public int getCommandPermissionLevel() {
-        return 2;
+    public boolean canCommandSenderUseCommand(ICommandSender sender, String commandName) {
+        return sender.canCommandSenderUseCommand(2, commandName);
     }
 
     @Override
