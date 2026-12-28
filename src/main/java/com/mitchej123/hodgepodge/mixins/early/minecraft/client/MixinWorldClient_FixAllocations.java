@@ -18,7 +18,7 @@ import com.mitchej123.hodgepodge.hax.LongChunkCoordIntPairSet;
 public abstract class MixinWorldClient_FixAllocations {
 
     @Shadow
-    private @Final Set<ChunkCoordIntPair> previousActiveChunkSet = new LongChunkCoordIntPairSet();
+    private final @Final Set<ChunkCoordIntPair> previousActiveChunkSet = new LongChunkCoordIntPairSet();
 
     @Redirect(
             method = "func_147456_g",
