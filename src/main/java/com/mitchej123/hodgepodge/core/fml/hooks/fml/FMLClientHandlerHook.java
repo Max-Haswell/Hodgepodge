@@ -1,8 +1,10 @@
 package com.mitchej123.hodgepodge.core.fml.hooks.fml;
 
-import net.minecraft.util.StringUtils;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 
-import org.lwjgl.opengl.Display;
+import net.minecraft.util.StringUtils;
 
 import com.google.common.base.CharMatcher;
 import com.mitchej123.hodgepodge.config.FixesConfig;
@@ -27,11 +29,51 @@ public class FMLClientHandlerHook {
         return DISALLOWED_CHAR_MATCHER.removeFrom(StringUtils.stripControlCodes(message));
     }
 
+    // This hook is loaded outside the LaunchWrapper transformer chain, so
+    // lwjgl3ify's redirect transformer never rewrites its org.lwjgl references
+    // to org.lwjglx. Under lwjgl3ify, org.lwjgl.opengl.Display is a generated
+    // stub whose methods all throw UnsupportedOperationException, while the
+    // real implementation lives in org.lwjglx.opengl.Display. Resolve the
+    // method reflectively, preferring the lwjglx shim when present and
+    // falling back to plain LWJGL2.
+    private static final Method PROCESS_MESSAGES = resolveProcessMessages();
+
     public static void processWindowMessages() {
         final long now = System.nanoTime();
         if (!shouldProcessWindowMessages(FMLClientHandler.instance().isLoading(), now, lastWindowMessageNanos)) return;
         lastWindowMessageNanos = now;
-        Display.processMessages();
+        pumpWindowMessages();
+    }
+
+    private static void pumpWindowMessages() {
+        Method m = PROCESS_MESSAGES;
+        if (m == null) return;
+        try {
+            m.invoke(null);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            // Pumping is best-effort: a Display implementation without message
+            // support must not abort mod loading.
+            if (cause instanceof UnsupportedOperationException) return;
+            if (cause instanceof RuntimeException re) throw re;
+            if (cause instanceof Error err) throw err;
+            throw new RuntimeException(cause);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("processMessages resolved but not accessible", e);
+        }
+    }
+
+    private static Method resolveProcessMessages() {
+        for (String className : new String[] { "org.lwjglx.opengl.Display", "org.lwjgl.opengl.Display" }) {
+            try {
+                Method m = Class.forName(className, false, FMLClientHandlerHook.class.getClassLoader())
+                        .getMethod("processMessages");
+                if (Modifier.isStatic(m.getModifiers())) return m;
+            } catch (ReflectiveOperationException ignored) {
+                // Not present in this environment; try the next candidate.
+            }
+        }
+        return null;
     }
 
     static boolean shouldProcessWindowMessages(boolean loading, long now, long previous) {
