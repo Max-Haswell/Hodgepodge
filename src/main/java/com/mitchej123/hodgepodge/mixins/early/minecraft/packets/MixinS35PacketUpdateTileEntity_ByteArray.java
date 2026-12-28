@@ -31,7 +31,11 @@ public class MixinS35PacketUpdateTileEntity_ByteArray {
             return data.readNBTTagCompoundFromBuffer();
         }
         String key = String.valueOf((char) id);
-        byte[] buffer = new byte[data.readVarIntFromBuffer()];
+        int length = data.readVarIntFromBuffer();
+        if (length < 0 || length > data.readableBytes()) {
+            throw new IOException("Invalid byte array length in tile entity description packet: " + length);
+        }
+        byte[] buffer = new byte[length];
         data.readBytes(buffer);
         NBTTagCompound tag = new NBTTagCompound();
         tag.setByteArray(key, buffer);

@@ -45,11 +45,17 @@ public class MessageConfigSync implements IMessage, IMessageHandler<MessageConfi
 
     @Override
     public IMessage onMessage(MessageConfigSync message, MessageContext ctx) {
-        TweaksConfig.longerSentMessages = message.isLongerSentMessages();
+        // Record the server's values as synced runtime state instead of overwriting the
+        // local config fields: the config fields are what this instance sends when it
+        // hosts, and overwriting them made one server's settings latch for all later
+        // sessions (including singleplayer in the same launch).
+        TweaksConfig.longerSentMessagesSyncedValue = message.isLongerSentMessages();
+        TweaksConfig.longerSentMessagesSynced = true;
+        TweaksConfig.fastBlockPlacingServerSideSyncedValue = message.isFastBlockPlacingServerSide();
+        TweaksConfig.fastBlockPlacingServerSideSynced = true;
 
         if (!message.isFastBlockPlacingServerSide()) {
             TweaksConfig.fastBlockPlacing = false;
-            TweaksConfig.fastBlockPlacingServerSide = false;
         }
 
         return null;

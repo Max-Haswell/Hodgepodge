@@ -41,7 +41,6 @@ public class XSTR extends Random {
      */
     double nextNextGaussian = 0;
     private long seed;
-    private long last;
 
     /**
      * Creates a new pseudo random number generator. The seed is initialized to the current time, as if by
@@ -58,7 +57,12 @@ public class XSTR extends Random {
      * @param seed the initial seed
      */
     public XSTR(final long seed) {
-        this.seed = seed;
+        this.seed = scramble(seed);
+    }
+
+    // Zero is a fixed point of xorshift: every draw would stay 0 forever.
+    private static long scramble(long seed) {
+        return seed == 0 ? GAMMA : seed;
     }
 
     private static long seedUniquifier() {
@@ -97,7 +101,9 @@ public class XSTR extends Random {
      * @param seed the new seed
      */
     public synchronized void setSeed(long seed) {
-        this.seed = seed;
+        this.seed = scramble(seed);
+        // The cached gaussian belongs to the previous sequence; java.util.Random drops it on reseed.
+        haveNextNextGaussian = false;
     }
 
     /**
@@ -115,7 +121,9 @@ public class XSTR extends Random {
      * @param nbits
      * @return
      */
-    public int next(int nbits) {
+    // Synchronized like java.util.Random.next: instances are shared between threads
+    // (see Common.RNG), and an unsynchronized read-modify-write of the state loses updates.
+    public synchronized int next(int nbits) {
         long x = seed;
         x ^= (x << 21);
         x ^= (x >>> 35);
@@ -190,15 +198,13 @@ public class XSTR extends Random {
      * @return the next pseudorandom, uniformly distributed {@code int} value between zero (inclusive) and {@code bound}
      *         (exclusive) from this random number generator's sequence
      */
-    public int nextInt(int _bound) {
-        final int bound = _bound <= 0 ? 1 : _bound;
-
-        last = seed ^ (seed << 21);
-        last ^= (last >>> 35);
-        last ^= (last << 4);
-        seed = last;
-        final int out = (int) last % bound;
-        return (out < 0) ? -out : out;
+    public int nextInt(int bound) {
+        if (bound <= 0) {
+            throw new IllegalArgumentException("bound must be positive");
+        }
+        // The superclass implementation rejection-samples next(31), which uses the high
+        // bits of the state and has no modulo bias for power-of-two bounds.
+        return super.nextInt(bound);
     }
 
     public int nextInt() {

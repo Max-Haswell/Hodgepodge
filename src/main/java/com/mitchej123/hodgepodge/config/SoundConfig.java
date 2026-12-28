@@ -20,12 +20,14 @@ public class SoundConfig {
             "OpenAL Soft defaults to 256 sources unless overridden. If fewer are available, Paulscode creates as many channels as it can.",
             "Not lowered below a count another mod requested.",
             "Takes effect after 'Reload Sounds' in the sound options, or a restart." })
+    @Config.RangeInt(min = 0, max = 1024)
     @Config.DefaultInt(64)
     public static int numberNormalChannels;
 
     @Config.Comment({ "Maximum number of streaming channels: music, records, and other streamed audio playing at once.",
             "Not lowered below a count another mod requested.",
             "Takes effect after 'Reload Sounds' in the sound options, or a restart." })
+    @Config.RangeInt(min = 0, max = 256)
     @Config.DefaultInt(8)
     public static int numberStreamingChannels;
 
@@ -54,10 +56,12 @@ public class SoundConfig {
     public static float defaultFadeDistance;
 
     @Config.Comment("Number of bytes to load at a time when streaming.")
+    @Config.RangeInt(min = 1024, max = 67108864)
     @Config.DefaultInt(131072)
     public static int streamingBufferSize;
 
     @Config.Comment("Number of buffers used for each streaming source. Slow codecs may require this number to be greater than 2 to prevent audio skipping during playback.")
+    @Config.RangeInt(min = 1, max = 64)
     @Config.DefaultInt(3)
     public static int numberStreamingBuffers;
 
@@ -68,10 +72,12 @@ public class SoundConfig {
     public static boolean streamQueueFormatsMatch;
 
     @Config.Comment("Maximum decoded size of a non-streaming sound. OGG decoding stops at this limit on a complete PCM frame. Streamed sounds are unaffected.")
+    @Config.RangeInt(min = 0, max = 2147483647)
     @Config.DefaultInt(268435456)
     public static int maxFileSize;
 
     @Config.Comment("Size of each chunk used by non-streaming codecs that honor it. OGG uses streamingBufferSize to keep decode copying bounded.")
+    @Config.RangeInt(min = 1024, max = 268435456)
     @Config.DefaultInt(1048576)
     public static int fileChunkSize;
 

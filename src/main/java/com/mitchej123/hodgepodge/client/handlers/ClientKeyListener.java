@@ -33,7 +33,7 @@ public class ClientKeyListener {
 
     @SubscribeEvent
     public void keyPressed(InputEvent.KeyInputEvent event) {
-        if (TweaksConfig.fastBlockPlacingServerSide && fastBlockPlacingKey.isPressed()) {
+        if (TweaksConfig.isFastBlockPlacingServerSideAllowed() && fastBlockPlacingKey.isPressed()) {
             TweaksConfig.fastBlockPlacing = !TweaksConfig.fastBlockPlacing;
             ConfigurationManager.save(TweaksConfig.class);
             AboveHotbarHUD.renderTextAboveHotbar(

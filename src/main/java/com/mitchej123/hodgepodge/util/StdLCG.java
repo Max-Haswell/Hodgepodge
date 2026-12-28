@@ -29,7 +29,9 @@ public class StdLCG extends Random {
 
     @Override
     public void setSeed(long seed) {
-        this.seed = seed;
+        // Must match the constructor (and java.util.Random): reseeding with the same value
+        // has to restart the exact sequence a fresh instance with that seed would produce.
+        this.seed = (seed ^ multiplier) & mask;
     }
 
     @Override

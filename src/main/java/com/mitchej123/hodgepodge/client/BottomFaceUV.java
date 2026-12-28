@@ -38,6 +38,8 @@ public final class BottomFaceUV {
     public Object[] begin(Block block, int x, int y, int z, double xOffset, double zOffset, int start) {
         if (depth == blocks.size()) blocks.add(new Batch());
         Batch batch = blocks.get(depth++);
+        // A reused batch must not inherit faces or exclusions from an abandoned block.
+        batch.clear();
         batch.x = x + xOffset;
         batch.z = z + zOffset;
         batch.start = start;
@@ -71,6 +73,8 @@ public final class BottomFaceUV {
     }
 
     public void end(int[] data, int end) {
+        // reset() may have abandoned the block while its finally still calls end.
+        if (depth == 0) return;
         Batch batch = blocks.get(--depth);
         try {
             batch.finish(data, end);
@@ -92,6 +96,7 @@ public final class BottomFaceUV {
 
     public void reset() {
         for (int i = 0; i < depth; i++) blocks.get(i).clear();
+        depth = 0;
     }
 
     private static final class Batch {
@@ -113,6 +118,7 @@ public final class BottomFaceUV {
             count = 0;
             skipped = 0;
             start = 0;
+            args[0] = null;
         }
 
         // Exclude nested draws from the search for matching back faces

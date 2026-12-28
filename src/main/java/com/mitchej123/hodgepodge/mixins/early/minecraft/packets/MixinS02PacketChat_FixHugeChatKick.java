@@ -40,7 +40,9 @@ public abstract class MixinS02PacketChat_FixHugeChatKick {
     public void hodgepodge$redirectSerialize(PacketBuffer instance, String s) {
         byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
         if (bytes.length > 32767) {
-            String messageStart = field_148919_a.getUnformattedText().substring(0, 30);
+            // The serialized form can exceed the limit while the plain text is shorter than 30 chars.
+            final String unformatted = field_148919_a.getUnformattedText();
+            String messageStart = unformatted.substring(0, Math.min(30, unformatted.length()));
             if (FixesConfig.logHugeChat) {
                 String incidentId = "" + System.currentTimeMillis() + ThreadLocalRandom.current().nextInt(1000);
                 LOGGER.info("HUGE chat message caught. Incident ID {}. Serialized message {}.", incidentId, s);

@@ -155,7 +155,14 @@ public class TileEntityDescriptionBatcher {
                 AsyncNBTParser.submit(() -> {
                     List<S35PacketUpdateTileEntity> packets = parsePackets(rawData);
                     if (!packets.isEmpty()) {
-                        Minecraft.getMinecraft().func_152344_a(() -> {
+                        final Minecraft minecraft = Minecraft.getMinecraft();
+                        if (minecraft == null) {
+                            LOGGER.warn(
+                                    "Client shut down before batched descriptions were applied; dropping {} packets",
+                                    packets.size());
+                            return;
+                        }
+                        minecraft.func_152344_a(() -> {
                             for (S35PacketUpdateTileEntity packet : packets) {
                                 try {
                                     client.handleUpdateTileEntity(packet);
@@ -179,10 +186,16 @@ public class TileEntityDescriptionBatcher {
             ByteBuf temp = Unpooled.buffer(512);
             PacketBuffer buffer = new PacketBuffer(temp);
 
-            while (dataBuf.isReadable()) {
+            while (dataBuf.readableBytes() >= 4) {
                 temp.clear();
 
                 int byteCount = dataBuf.readInt();
+                if (byteCount < 0 || byteCount > dataBuf.readableBytes()) {
+                    LOGGER.error(
+                            "Invalid batched description packet length {}; dropping the rest of the batch",
+                            byteCount);
+                    break;
+                }
                 temp.writeBytes(dataBuf, byteCount);
 
                 S35PacketUpdateTileEntity packet = new S35PacketUpdateTileEntity();
@@ -190,7 +203,7 @@ public class TileEntityDescriptionBatcher {
                 try {
                     packet.readPacketData(buffer);
                     packets.add(packet);
-                } catch (IOException e) {
+                } catch (IOException | RuntimeException e) {
                     LOGGER.error(
                             "Could not deserialize description packet, it will be ignored. Best effort data (may be incomplete): {},{},{},{}\n{}",
                             packet.func_148856_c(),
@@ -202,6 +215,11 @@ public class TileEntityDescriptionBatcher {
                 }
             }
 
+            if (dataBuf.isReadable()) {
+                LOGGER.error(
+                        "Truncated batched description packet tail of {} bytes was dropped",
+                        dataBuf.readableBytes());
+            }
             return packets;
         }
 
@@ -209,17 +227,23 @@ public class TileEntityDescriptionBatcher {
             ByteBuf temp = Unpooled.buffer(512);
             PacketBuffer buffer = new PacketBuffer(temp);
 
-            while (data.isReadable()) {
+            while (data.readableBytes() >= 4) {
                 temp.clear();
 
                 int byteCount = data.readInt();
+                if (byteCount < 0 || byteCount > data.readableBytes()) {
+                    LOGGER.error(
+                            "Invalid batched description packet length {}; dropping the rest of the batch",
+                            byteCount);
+                    break;
+                }
                 temp.writeBytes(data, byteCount);
 
                 S35PacketUpdateTileEntity packet = new S35PacketUpdateTileEntity();
 
                 try {
                     packet.readPacketData(buffer);
-                } catch (IOException e) {
+                } catch (IOException | RuntimeException e) {
                     LOGGER.error(
                             "Could not deserialize description packet, it will be ignored. Best effort data (may be incomplete): {},{},{},{}\n{}",
                             packet.func_148856_c(),
@@ -233,6 +257,12 @@ public class TileEntityDescriptionBatcher {
                 }
 
                 client.handleUpdateTileEntity(packet);
+            }
+
+            if (data.isReadable()) {
+                LOGGER.error(
+                        "Truncated batched description packet tail of {} bytes was dropped",
+                        data.readableBytes());
             }
         }
     }

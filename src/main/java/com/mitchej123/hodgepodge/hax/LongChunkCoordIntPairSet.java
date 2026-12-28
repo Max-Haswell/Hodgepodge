@@ -1,5 +1,6 @@
 package com.mitchej123.hodgepodge.hax;
 
+import java.lang.reflect.Array;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Set;
@@ -74,8 +75,19 @@ public class LongChunkCoordIntPairSet implements Set<ChunkCoordIntPair> {
 
     @NotNull
     @Override
+    @SuppressWarnings("unchecked")
     public <T> T[] toArray(@NotNull T[] a) {
-        throw new UnsupportedOperationException("Not implemented");
+        final int size = size();
+        final T[] result = a.length >= size ? a
+                : (T[]) Array.newInstance(a.getClass().getComponentType(), size);
+        int i = 0;
+        for (ChunkCoordIntPair pair : this) {
+            result[i++] = (T) pair;
+        }
+        if (result.length > size) {
+            result[size] = null;
+        }
+        return result;
     }
 
     @Override
@@ -99,7 +111,27 @@ public class LongChunkCoordIntPairSet implements Set<ChunkCoordIntPair> {
 
     @Override
     public boolean containsAll(@NotNull Collection<?> c) {
-        return longSet.containsAll(c);
+        for (Object o : c) {
+            if (!contains(o)) return false;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == this) return true;
+        if (!(o instanceof Set<?> otherSet)) return false;
+        return otherSet.size() == size() && containsAll(otherSet);
+    }
+
+    @Override
+    public int hashCode() {
+        // Set contract: the sum of the element hash codes, matching a HashSet of the same pairs.
+        int hash = 0;
+        for (ChunkCoordIntPair pair : this) {
+            hash += pair.hashCode();
+        }
+        return hash;
     }
 
     @Override

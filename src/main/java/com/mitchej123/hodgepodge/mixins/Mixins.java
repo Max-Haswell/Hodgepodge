@@ -1728,6 +1728,7 @@ public enum Mixins implements IMixins {
             .setPhase(Phase.LATE)),
     FIX_ASPECT_SORTING(new MixinBuilder("Fix Thaumcraft Aspects not being sorted by name")
             .addClientMixins(
+                    "thaumcraft.MixinGuiFocalManipulator",
                     "thaumcraft.MixinGuiResearchRecipe",
                     "thaumcraft.MixinGuiResearchTable",
                     "thaumcraft.MixinGuiThaumatorium",

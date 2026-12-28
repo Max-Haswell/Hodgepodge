@@ -25,7 +25,7 @@ public class MinecraftMixin {
 
         int length = text.length();
         if (length >= 42) {
-            int first = offset % length;
+            int first = Math.floorMod(offset, length);
             text = text.substring(first) + " " + text.substring(0, first);
 
             text = text.substring(0, 43);

@@ -82,7 +82,9 @@ public class SimulationDistanceHelper {
     }
 
     public static int getSimulationDistance() {
-        return TweaksConfig.simulationDistance;
+        // The config file clamps its own range, but the field is public API; keep the
+        // square-area allocations below safe from out-of-range values set programmatically.
+        return Math.max(0, Math.min(128, TweaksConfig.simulationDistance));
     }
 
     public static void setSimulationDistance(int distance) {

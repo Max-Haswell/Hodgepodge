@@ -24,6 +24,13 @@ public class DebugCommand extends CommandBase {
         return "hp";
     }
 
+    // CommandBase defaults to permission level 0, which every player satisfies. These
+    // subcommands allocate memory and flip global debug state, so restrict them to operators.
+    @Override
+    public int getCommandPermissionLevel() {
+        return 2;
+    }
+
     @Override
     public String getCommandUsage(ICommandSender sender) {
         return "Usage: hp <subcommand>. Valid subcommands are: toggle, anchor, randomNbt.";
@@ -93,8 +100,8 @@ public class DebugCommand extends CommandBase {
                     return;
                 }
                 final int byteCount = NumberUtils.toInt(strings[1], -1);
-                if (byteCount < 1) {
-                    printHelp(sender);
+                if (byteCount < 1 || byteCount > 1024 * 1024) {
+                    sender.addChatMessage(new ChatComponentText("randomNbt size must be between 1 and 1048576 bytes"));
                     return;
                 }
                 final EntityPlayerMP player = getCommandSenderAsPlayer(sender);

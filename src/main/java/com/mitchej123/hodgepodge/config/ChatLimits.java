@@ -17,7 +17,7 @@ public final class ChatLimits {
      * Longest message a player can send with the current configuration, given the vanilla limit.
      */
     public static int sentMessageLength(int constant) {
-        return TweaksConfig.longerSentMessages ? LONGER_SENT_MESSAGE : constant;
+        return TweaksConfig.isLongerSentMessagesAllowed() ? LONGER_SENT_MESSAGE : constant;
     }
 
     /**

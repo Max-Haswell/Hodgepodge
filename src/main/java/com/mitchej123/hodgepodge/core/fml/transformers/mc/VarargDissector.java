@@ -89,12 +89,14 @@ public class VarargDissector implements IClassTransformer, Opcodes {
                     continue;
 
                 // We have an array - assume it's the correct one. Now, get the size.
+                if (ii == 0) break;
                 X = CONST_INT_BYTECODES.indexOf(method.instructions.get(ii - 1).getOpcode());
                 break;
             }
 
-            // The array is of variable size, abandon attempt!
-            if (X < 0) {
+            // The array is of variable size (or empty), abandon attempt!
+            // X == 0 would index REPLACE_MDESC[-1] below and has no instances in vanilla.
+            if (X < 1) {
                 lastCall = i;
                 continue;
             }
@@ -108,6 +110,11 @@ public class VarargDissector implements IClassTransformer, Opcodes {
             // INVOKEVIRTUAL (at i)
             // So if the call is what we expect, ii + 4*X + 1 == i
             if (ii + 4 * X + 1 != i) {
+                lastCall = i;
+                continue;
+            }
+
+            if (ii < 2) {
                 lastCall = i;
                 continue;
             }

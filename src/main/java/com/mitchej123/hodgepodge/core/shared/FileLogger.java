@@ -63,7 +63,8 @@ public final class FileLogger implements AutoCloseable {
      * Returns a class loader dependent file name
      */
     private static String getFilename(String filename) {
-        String clName = stripClassName(FileLogger.class.getClassLoader().getClass().getName());
+        final ClassLoader classLoader = FileLogger.class.getClassLoader();
+        String clName = classLoader == null ? "bootstrap" : stripClassName(classLoader.getClass().getName());
         if ("LaunchClassLoader".equals(clName)) {
             return filename;
         }

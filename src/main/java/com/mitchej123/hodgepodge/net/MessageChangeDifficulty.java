@@ -25,12 +25,14 @@ public class MessageChangeDifficulty implements IMessage, IMessageHandler<Messag
 
     @Override
     public void toBytes(ByteBuf buf) {
-        buf.writeByte(this.difficulty.getDifficultyId());
+        buf.writeByte(this.difficulty == null ? -1 : this.difficulty.getDifficultyId());
     }
 
     @Override
     public IMessage onMessage(MessageChangeDifficulty message, MessageContext ctx) {
-        Minecraft.getMinecraft().theWorld.difficultySetting = message.difficulty;
+        final Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft == null || minecraft.theWorld == null || message.difficulty == null) return null;
+        minecraft.theWorld.difficultySetting = message.difficulty;
 
         return null;
     }

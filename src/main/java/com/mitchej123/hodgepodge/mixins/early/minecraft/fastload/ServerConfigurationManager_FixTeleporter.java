@@ -6,30 +6,25 @@ import net.minecraft.world.Teleporter;
 import net.minecraft.world.WorldServer;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Mixin(value = ServerConfigurationManager.class, remap = false)
 public class ServerConfigurationManager_FixTeleporter {
 
-    @Inject(
-            method = "transferEntityToWorld(Lnet/minecraft/entity/Entity;ILnet/minecraft/world/WorldServer;Lnet/minecraft/world/WorldServer;Lnet/minecraft/world/Teleporter;)V",
-            at = @At("HEAD"))
-    private void setFinding(Entity entityIn, int originDim, WorldServer origin, WorldServer destination,
-            Teleporter teleporter, CallbackInfo ci, @Share("prevFindingSpawnPoint") LocalBooleanRef prev) {
-        prev.set(destination.findingSpawnPoint);
+    // Restoring at RETURN left findingSpawnPoint stuck at true whenever the transfer threw;
+    // a finally around the whole call restores the previous value on every path.
+    @WrapMethod(
+            method = "transferEntityToWorld(Lnet/minecraft/entity/Entity;ILnet/minecraft/world/WorldServer;Lnet/minecraft/world/WorldServer;Lnet/minecraft/world/Teleporter;)V")
+    private void hodgepodge$transferWithFindingSpawnPoint(Entity entityIn, int originDim, WorldServer origin,
+            WorldServer destination, Teleporter teleporter, Operation<Void> original) {
+        final boolean previousFindingSpawnPoint = destination.findingSpawnPoint;
         destination.findingSpawnPoint = true;
-    }
-
-    @Inject(
-            method = "transferEntityToWorld(Lnet/minecraft/entity/Entity;ILnet/minecraft/world/WorldServer;Lnet/minecraft/world/WorldServer;Lnet/minecraft/world/Teleporter;)V",
-            at = @At("RETURN"))
-    private void tail(Entity entityIn, int originDim, WorldServer origin, WorldServer destination,
-            Teleporter teleporter, CallbackInfo ci, @Share("prevFindingSpawnPoint") LocalBooleanRef prev) {
-        destination.findingSpawnPoint = prev.get();
+        try {
+            original.call(entityIn, originDim, origin, destination, teleporter);
+        } finally {
+            destination.findingSpawnPoint = previousFindingSpawnPoint;
+        }
     }
 }

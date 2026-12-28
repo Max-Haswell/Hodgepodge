@@ -166,7 +166,10 @@ public class MixinTextureMap_AsyncIcons implements TextureMapAsyncIconsHook {
                     target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
                     shift = Shift.AFTER))
     private void hodgepodge$finishProcessing(String key, CallbackInfoReturnable<IIcon> cir, @Local Object object) {
-        hodgepodge$processingIcons.remove(key).complete((IIcon) object);
+        // The entry is normally present, but finishAsyncIconLoading clears the map at the end
+        // of registerIcons; a racing registration must not fail on a missing future.
+        final CompletableFuture<IIcon> future = hodgepodge$processingIcons.remove(key);
+        if (future != null) future.complete((IIcon) object);
     }
 
     @Override

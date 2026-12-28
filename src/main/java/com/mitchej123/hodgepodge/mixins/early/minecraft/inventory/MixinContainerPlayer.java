@@ -26,7 +26,7 @@ public abstract class MixinContainerPlayer extends Container {
             at = @At(value = "INVOKE", target = "Ljava/util/List;get(I)Ljava/lang/Object;"),
             cancellable = true)
     private void hodgepodge$bukkitCraftMatrixChangedProxy(CallbackInfo ci) {
-        if (crafters.get(0) instanceof EntityPlayerMP playerMP) {
+        if (!crafters.isEmpty() && crafters.get(0) instanceof EntityPlayerMP playerMP) {
             ItemStack result = craftResult.getStackInSlot(0);
             playerMP.playerNetServerHandler
                     .sendPacket(new S2FPacketSetSlot(playerMP.openContainer.windowId, 0, result));

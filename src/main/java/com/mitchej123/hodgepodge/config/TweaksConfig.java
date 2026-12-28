@@ -124,6 +124,7 @@ public class TweaksConfig {
     public static boolean fadeNightVision;
 
     @Config.Comment("Night vision fade-out duration (in ticks)")
+    @Config.RangeInt(min = 1, max = 1000)
     @Config.DefaultInt(50)
     public static int fadeNightVisionDuration;
 
@@ -142,6 +143,30 @@ public class TweaksConfig {
     @Config.Comment("Allow players on your server to use fast block placement")
     @Config.DefaultBoolean(true)
     public static boolean fastBlockPlacingServerSide;
+
+    // Server-synced copies of the hosting settings above. Joining a server must not rewrite
+    // the local config fields (they are what this instance sends when it hosts, and in
+    // singleplayer both share one JVM), so the synced values live here at runtime instead.
+    // Until the first sync arrives, the local config values apply.
+    @Config.Ignore
+    public static boolean fastBlockPlacingServerSideSyncedValue;
+
+    @Config.Ignore
+    public static boolean fastBlockPlacingServerSideSynced;
+
+    @Config.Ignore
+    public static boolean longerSentMessagesSyncedValue;
+
+    @Config.Ignore
+    public static boolean longerSentMessagesSynced;
+
+    public static boolean isFastBlockPlacingServerSideAllowed() {
+        return fastBlockPlacingServerSideSynced ? fastBlockPlacingServerSideSyncedValue : fastBlockPlacingServerSide;
+    }
+
+    public static boolean isLongerSentMessagesAllowed() {
+        return longerSentMessagesSynced ? longerSentMessagesSyncedValue : longerSentMessages;
+    }
 
     @Config.Comment("Prevents the inventory from shifting when the player has active potion effects")
     @Config.DefaultBoolean(true)
@@ -547,6 +572,7 @@ public class TweaksConfig {
     public static boolean avoidDroppingItemsWhenClosing;
 
     @Config.Comment("Simulation distance (needs addSimulationDistance_WIP to be active)")
+    @Config.RangeInt(min = 0, max = 128)
     @Config.DefaultInt(32)
     public static int simulationDistance;
 

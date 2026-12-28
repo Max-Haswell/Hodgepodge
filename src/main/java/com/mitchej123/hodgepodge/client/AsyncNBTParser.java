@@ -6,7 +6,12 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 public class AsyncNBTParser {
+
+    private static final Logger LOGGER = LogManager.getLogger("HodgepodgeAsyncNBT");
 
     private static volatile ExecutorService executor;
 
@@ -34,8 +39,18 @@ public class AsyncNBTParser {
             }
         }
         try {
-            exec.submit(task);
-        } catch (RejectedExecutionException ignored) {}
+            // submit() captures task failures in the returned Future, which nobody reads;
+            // log them here so a failed batch is visible instead of silently dropped.
+            exec.submit(() -> {
+                try {
+                    task.run();
+                } catch (Throwable t) {
+                    LOGGER.error("Async NBT parsing task failed; its batch was dropped", t);
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            LOGGER.warn("Async NBT parsing task rejected (parser shut down); its batch was dropped", e);
+        }
     }
 
     public static void shutdown() {

@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -229,12 +230,23 @@ public class WorldDataSaver implements IThreadedFileIO {
                 if (oldPermissions != null) {
                     Files.setPosixFilePermissions(oldTemporary, oldPermissions);
                 }
-                Files.move(oldTemporary, old, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                moveAtomically(oldTemporary, old);
             }
-            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            moveAtomically(temporary, target);
         } finally {
             if (oldTemporary != null) Files.deleteIfExists(oldTemporary);
             Files.deleteIfExists(temporary);
+        }
+    }
+
+    // Same-directory renames are atomic on local filesystems, but some (network mounts,
+    // certain FUSE drivers) reject ATOMIC_MOVE outright; fall back to a plain replace
+    // instead of failing every write there.
+    private static void moveAtomically(Path source, Path target) throws IOException {
+        try {
+            Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

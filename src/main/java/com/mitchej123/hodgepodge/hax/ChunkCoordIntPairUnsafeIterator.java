@@ -15,6 +15,7 @@ public class ChunkCoordIntPairUnsafeIterator implements Iterator<ChunkCoordIntPa
 
     private final LongIterator longIterator;
     private final MutableChunkCoordIntPair reusablePair = (MutableChunkCoordIntPair) new ChunkCoordIntPair(0, 0);
+    private boolean removable;
 
     public ChunkCoordIntPairUnsafeIterator(LongSet longSet) {
         this.longIterator = longSet.iterator();
@@ -30,7 +31,15 @@ public class ChunkCoordIntPairUnsafeIterator implements Iterator<ChunkCoordIntPa
         if (!longIterator.hasNext()) {
             throw new NoSuchElementException();
         }
+        removable = true;
         final long pos = longIterator.nextLong();
         return (ChunkCoordIntPair) reusablePair.setChunkPos(ChunkPosUtil.getPackedX(pos), ChunkPosUtil.getPackedZ(pos));
+    }
+
+    @Override
+    public void remove() {
+        if (!removable) throw new IllegalStateException();
+        removable = false;
+        longIterator.remove();
     }
 }

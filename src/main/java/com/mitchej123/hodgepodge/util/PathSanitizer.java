@@ -1,7 +1,5 @@
 package com.mitchej123.hodgepodge.util;
 
-import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
@@ -111,9 +109,35 @@ public final class PathSanitizer {
     }
 
     private static String truncateUtf8(String name, int maxBytes) {
-        final ByteBuffer bytes = ByteBuffer.allocate(maxBytes);
-        StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(name), bytes, true);
-        bytes.flip();
-        return StandardCharsets.UTF_8.decode(bytes).toString();
+        if (maxBytes <= 0) return "";
+        // Encoding the whole name into a maxBytes buffer throws BufferOverflowException
+        // whenever the name is longer than the limit, instead of truncating it.
+        final StringBuilder result = new StringBuilder(Math.min(name.length(), maxBytes));
+        int bytes = 0;
+        for (int i = 0; i < name.length();) {
+            final int codePoint = name.codePointAt(i);
+            final int length;
+            if (codePoint >= 0xD800 && codePoint <= 0xDFFF) {
+                // Unpaired surrogate: the UTF-8 encoder would substitute a 1-byte '?'.
+                length = 1;
+            } else if (codePoint < 0x80) {
+                length = 1;
+            } else if (codePoint < 0x800) {
+                length = 2;
+            } else if (codePoint < 0x10000) {
+                length = 3;
+            } else {
+                length = 4;
+            }
+            if (bytes + length > maxBytes) break;
+            if (codePoint >= 0xD800 && codePoint <= 0xDFFF) {
+                result.append('?');
+            } else {
+                result.appendCodePoint(codePoint);
+            }
+            bytes += length;
+            i += Character.charCount(codePoint);
+        }
+        return result.toString();
     }
 }

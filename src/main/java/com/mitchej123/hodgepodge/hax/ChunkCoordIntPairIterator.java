@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 public class ChunkCoordIntPairIterator implements Iterator<ChunkCoordIntPair> {
 
     private final LongIterator longIterator;
+    private boolean removable;
 
     public ChunkCoordIntPairIterator(LongSet longSet) {
         this.longIterator = longSet.iterator();
@@ -28,7 +29,15 @@ public class ChunkCoordIntPairIterator implements Iterator<ChunkCoordIntPair> {
         if (!longIterator.hasNext()) {
             throw new NoSuchElementException();
         }
+        removable = true;
         final long pos = longIterator.nextLong();
         return new ChunkCoordIntPair(ChunkPosUtil.getPackedX(pos), ChunkPosUtil.getPackedZ(pos));
+    }
+
+    @Override
+    public void remove() {
+        if (!removable) throw new IllegalStateException();
+        removable = false;
+        longIterator.remove();
     }
 }
