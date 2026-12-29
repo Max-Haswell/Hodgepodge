@@ -50,7 +50,7 @@ public class Hodgepodge {
 
     public static final boolean isGTNH = true;
 
-    private final ArtifactVersion minimumClientJoinVersion = new DefaultArtifactVersion("10.0.0");
+    private final ArtifactVersion minimumClientJoinVersion = new DefaultArtifactVersion("11.0.0");
 
     public Hodgepodge() {
         FMLCommonHandler.instance().registerCrashCallable(new ICrashCallable() {
@@ -127,7 +127,7 @@ public class Hodgepodge {
     }
 
     /**
-     * Block any clients older than 10.0.0 from joining servers: the S1D potion packet format changed (real duration
+     * Block any clients older than 11.0.0 from joining servers: the S1D potion packet format changed (real duration
      * appended instead of a separate custom packet), and the fastBlockPlacingDisableServerSide setting must be
      * respected
      */
