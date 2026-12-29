@@ -73,7 +73,7 @@ public class StatHandler {
             final int newId = remapping.newId;
             final int oldId = remapping.oldId;
 
-            if (newId < 4096 && oldId < 4096) {
+            if (newId >= 0 && newId < 4096 && oldId >= 0 && oldId < 4096) {
                 statsMine[newId] = StatList.mineBlockStatArray[oldId];
             } else if (newId < 4096 ^ oldId < 4096) {
                 // 0 - 4095 -> blocks
@@ -81,9 +81,17 @@ public class StatHandler {
                 // switching domains is unexpected
                 Common.log.warn("Unexpected remap: oldID={}, newId={}, tag={}", oldId, newId, remapping.tag);
             }
-            statsCraft[newId] = StatList.objectCraftStats[oldId];
-            statsUse[newId] = StatList.objectUseStats[oldId];
-            statsBreak[newId] = StatList.objectBreakStats[oldId];
+            // Never index the stat arrays unchecked: an out-of-range remap entry must not abort the whole remap.
+            if (newId >= 0 && oldId >= 0 && newId < statsCraft.length && oldId < statsCraft.length
+                    && newId < statsUse.length && oldId < statsUse.length && newId < statsBreak.length
+                    && oldId < statsBreak.length) {
+                statsCraft[newId] = StatList.objectCraftStats[oldId];
+                statsUse[newId] = StatList.objectUseStats[oldId];
+                statsBreak[newId] = StatList.objectBreakStats[oldId];
+            } else {
+                Common.log.warn(
+                        "Skipping out-of-range stat remap: oldID={}, newId={}, tag={}", oldId, newId, remapping.tag);
+            }
         }
         arraycopy(statsMine, StatList.mineBlockStatArray);
         arraycopy(statsCraft, StatList.objectCraftStats);

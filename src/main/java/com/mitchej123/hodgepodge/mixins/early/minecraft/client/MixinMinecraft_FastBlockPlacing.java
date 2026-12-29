@@ -34,7 +34,7 @@ public class MixinMinecraft_FastBlockPlacing {
     @Unique
     private final Vector3i lastPosition = new Vector3i(0, 0, 0);
     @Unique
-    private ForgeDirection lastSide;
+    private ForgeDirection lastSide = ForgeDirection.UNKNOWN;
 
     @Inject(
             method = "runTick",

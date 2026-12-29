@@ -33,20 +33,27 @@ public final class LoginSessionState {
     }
 
     public static void setAcceptedUuid(NetworkManager manager, UUID uuid) {
-        manager.channel().attr(ACCEPTED_UUID).set(uuid);
+        final Channel channel = manager.channel();
+        if (channel != null) {
+            channel.attr(ACCEPTED_UUID).set(uuid);
+        }
     }
 
     /** Returns true only for the login that first supersedes this connection. */
     public static boolean markSuperseded(NetworkManager manager, int tick) {
-        return manager.channel().attr(SUPERSEDED_AT).setIfAbsent(tick) == null;
+        final Channel channel = manager.channel();
+        return channel != null && channel.attr(SUPERSEDED_AT).setIfAbsent(tick) == null;
     }
 
     public static int getSupersededTick(NetworkManager manager) {
-        return manager.channel().attr(SUPERSEDED_AT).get();
+        final Channel channel = manager.channel();
+        final Integer tick = channel == null ? null : channel.attr(SUPERSEDED_AT).get();
+        return tick == null ? 0 : tick;
     }
 
     public static boolean isSuperseded(NetworkManager manager) {
-        return manager.channel().attr(SUPERSEDED_AT).get() != null;
+        final Channel channel = manager.channel();
+        return channel != null && channel.attr(SUPERSEDED_AT).get() != null;
     }
 
     /** Retained after the competing session leaves, including across later login attempts. */
@@ -87,31 +94,40 @@ public final class LoginSessionState {
 
     /** Tags a superseded session so any close skips logout unless it installed a player. */
     public static void markPreWorldClose(NetworkManager manager) {
-        manager.channel().attr(PRE_WORLD_CLOSE).set(Boolean.TRUE);
+        final Channel channel = manager.channel();
+        if (channel != null) {
+            channel.attr(PRE_WORLD_CLOSE).set(Boolean.TRUE);
+        }
     }
 
     public static boolean isPreWorldClose(NetworkManager manager) {
         final Channel channel = manager.channel();
-        return Boolean.TRUE.equals(channel.attr(PRE_WORLD_CLOSE).get())
+        return channel != null
+                && Boolean.TRUE.equals(channel.attr(PRE_WORLD_CLOSE).get())
                 && !Boolean.TRUE.equals(channel.attr(PLAYER_INSTALLED).get());
     }
 
     /** Returns true only when this connection first becomes a live player after being superseded. */
     public static boolean markKicked(NetworkManager manager, int tick) {
-        return manager.channel().attr(KICKED_AT).setIfAbsent(tick) == null;
+        final Channel channel = manager.channel();
+        return channel != null && channel.attr(KICKED_AT).setIfAbsent(tick) == null;
     }
 
     public static int getKickedTick(NetworkManager manager) {
-        return manager.channel().attr(KICKED_AT).get();
+        final Channel channel = manager.channel();
+        final Integer tick = channel == null ? null : channel.attr(KICKED_AT).get();
+        return tick == null ? 0 : tick;
     }
 
     /** Returns true only for the first FML disconnect event posted for this connection. */
     public static boolean markDisconnectPosted(NetworkManager manager) {
-        return manager.channel().attr(DISCONNECT_POSTED).setIfAbsent(Boolean.TRUE) == null;
+        final Channel channel = manager.channel();
+        return channel != null && channel.attr(DISCONNECT_POSTED).setIfAbsent(Boolean.TRUE) == null;
     }
 
     /** Returns true only for the first direct close request. */
     public static boolean requestClose(NetworkManager manager) {
-        return manager.channel().attr(CLOSE_REQUESTED).setIfAbsent(Boolean.TRUE) == null;
+        final Channel channel = manager.channel();
+        return channel != null && channel.attr(CLOSE_REQUESTED).setIfAbsent(Boolean.TRUE) == null;
     }
 }

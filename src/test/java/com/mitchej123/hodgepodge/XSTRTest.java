@@ -51,4 +51,15 @@ class XSTRTest {
         random.setSeed(123L);
         assertEquals(first, random.nextGaussian(), 0.0);
     }
+
+    @Test
+    void cloneCopiesTheCachedGaussian() {
+        final XSTR random = new XSTR(123L);
+        random.nextGaussian();
+        final XSTR copy = random.clone();
+        for (int i = 0; i < 100; i++) {
+            assertEquals(random.nextGaussian(), copy.nextGaussian(), 0.0);
+            assertEquals(random.nextLong(), copy.nextLong());
+        }
+    }
 }

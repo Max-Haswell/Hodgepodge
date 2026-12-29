@@ -110,8 +110,12 @@ public class XSTR extends Random {
      * @return Returns an XSRandom object with the same state as the original
      */
     @Override
-    public XSTR clone() {
-        return new XSTR(getSeed());
+    public synchronized XSTR clone() {
+        final XSTR copy = new XSTR(seed);
+        // The cached gaussian is part of the sequence state; without it the clone diverges.
+        copy.haveNextNextGaussian = haveNextNextGaussian;
+        copy.nextNextGaussian = nextNextGaussian;
+        return copy;
     }
 
     /**

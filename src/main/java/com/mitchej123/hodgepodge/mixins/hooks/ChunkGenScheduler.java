@@ -113,6 +113,9 @@ public class ChunkGenScheduler {
 
     public static void clearDimensionData() {
         dimensions.clear();
+        // A restarted integrated server in the same JVM must not inherit the previous world's pre-tick state.
+        tickingStarted = false;
+        chunkLoadBlocked = false;
     }
 
     public ChunkGenStats getStats() {
