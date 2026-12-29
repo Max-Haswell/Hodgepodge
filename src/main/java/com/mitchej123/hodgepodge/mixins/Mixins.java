@@ -302,11 +302,8 @@ public enum Mixins implements IMixins {
             .setApplyIf(() -> FixesConfig.fixEntityAttributesRange)
             .setPhase(Phase.EARLY)),
     FIX_LONG_POTION_DURATION(new MixinBuilder("Fix Potion Durations Longer Than 27 Minutes")
-            .addCommonMixins(
-                    "minecraft.packets.MixinS1DPacketEntityEffect_LongDuration",
-                    "minecraft.network.MixinNetHandlerPlayServer_LongPotionDuration",
-                    "minecraft.potion.PotionEffectAccessor")
-            .setApplyIf(() -> FixesConfig.fixLongPotionDuration)
+            .addCommonMixins("minecraft.packets.MixinS1DPacketEntityEffect_LongPotionDuration")
+            .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_LongPotionDuration")
             .setPhase(Phase.EARLY)),
     FIX_LONG_TIMER_FORMAT(new MixinBuilder("Show Timers Longer Than An Hour As h:mm:ss")
             .addClientMixins("minecraft.gui.MixinStringUtils_LongTimer")
@@ -473,6 +470,10 @@ public enum Mixins implements IMixins {
     INCREASE_PARTICLE_LIMIT(new MixinBuilder()
             .addClientMixins("minecraft.render.MixinEffectRenderer")
             .setApplyIf(() -> TweaksConfig.increaseParticleLimit)
+            .setPhase(Phase.EARLY)),
+    FIX_LIT_PARTICLES_INTERP_POS(new MixinBuilder("Update EntityFX.interpPos before rendering layer-3 lit particles")
+            .addClientMixins("minecraft.render.MixinEffectRenderer_LitParticlesInterpPos")
+            .setApplyIf(() -> FixesConfig.fixLitParticlesInterpPos)
             .setPhase(Phase.EARLY)),
     ENLARGE_POTION_ARRAY(new MixinBuilder("Make the Potion array larger")
             .addCommonMixins("minecraft.potion.MixinPotion")
