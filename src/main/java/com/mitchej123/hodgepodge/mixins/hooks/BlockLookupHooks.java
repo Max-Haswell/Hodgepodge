@@ -15,8 +15,10 @@ public final class BlockLookupHooks {
 
     private static final Logger LOGGER = LogManager.getLogger("BlockLookupHooks");
 
-    // Track by identity: different Block instances must not be collapsed by equals().
-    private static final Set<Block> loggedUncachedBlocks = Collections.newSetFromMap(new IdentityHashMap<>());
+    // Track by identity: different Block instances must not be collapsed by equals(). Synchronized because
+    // lookups run on both the client and server threads of an integrated server.
+    private static final Set<Block> loggedUncachedBlocks = Collections
+            .synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
     // Published as a whole snapshot. Readers either use the previous complete cache,
     // the next complete cache, or fall back to the registry while it is null.

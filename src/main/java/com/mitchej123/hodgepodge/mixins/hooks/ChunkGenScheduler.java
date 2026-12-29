@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -25,8 +26,6 @@ import net.minecraftforge.event.world.ChunkWatchEvent;
 import com.mitchej123.hodgepodge.config.SpeedupsConfig;
 import com.mitchej123.hodgepodge.util.ChunkPosUtil;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
@@ -42,7 +41,8 @@ public class ChunkGenScheduler {
     private static volatile boolean tickingStarted = false;
     private static long serverTickStartNanos;
 
-    private static final Int2ObjectMap<ChunkGenScheduler> dimensions = new Int2ObjectOpenHashMap<>();
+    // ConcurrentHashMap: the debug HUD reads this from the render thread while the server thread registers dimensions.
+    private static final Map<Integer, ChunkGenScheduler> dimensions = new ConcurrentHashMap<>();
     private final LongSet pendingGenSet = new LongOpenHashSet();
     private final Long2IntMap chunkRefCount = new Long2IntOpenHashMap();
     private final LongList genWorkList = new LongArrayList();
