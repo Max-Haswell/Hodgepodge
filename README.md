@@ -1,6 +1,11 @@
 # A Hodgepodge of Patches
 
+![Hodgepodge logo](src/main/resources/assets/hodgepodge/logo.png)
+
 🌐 **Languages:** [English](README.md) | [Čeština](README_cz.md)
+
+**Repository:** https://github.com/Max-Haswell/Hodgepodge  
+**Maintainer:** Max-Haswell
 
 Requires UniMixins 0.1.14+ (https://github.com/LegacyModdingMC/UniMixins/) to work.  
 Requires GTNHLib 0.2.2+ (https://github.com/GTNewHorizons/GTNHLib) to work.
@@ -15,6 +20,14 @@ If running in dev add the following Program arguments:
 ## License
 
 Hodgepodge is LGPL-3.
+
+## Credits
+
+- **Original author:** mitchej123 — thank you for creating Hodgepodge.
+- **GTNewHorizons Team** — thank you for maintaining Hodgepodge and GTNHLib.
+- **bartimaeusnek** — ModMixins.
+- **LegacyModdingMC Team** — UniMixins.
+- **Minecraft Forge / FML teams** — Minecraft Forge and the mod loading framework.
 
 ## Tweak Features
 

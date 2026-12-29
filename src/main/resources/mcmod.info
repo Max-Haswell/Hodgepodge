@@ -2,15 +2,15 @@
     {
         "modid": "${modId}",
         "name": "${modName}",
-        "description": "A Hodgepodge of patches",
+        "description": "A Hodgepodge of patches: a patchwork collection of fixes, speedups and tweaks for Minecraft 1.7.10 and many mods - chat, sound, chunk loading, compatibility and stability.",
         "version": "${modVersion}",
         "mcversion": "${minecraftVersion}",
-        "url": "",
+        "url": "https://github.com/Max-Haswell/Hodgepodge",
         "updateUrl": "",
-        "authorList": ["mitchej123", "GTNewHorizons Team"],
+        "authorList": ["Max-Haswell", "mitchej123", "GTNewHorizons Team"],
         "license": "LGPL v3",
-        "credits": "bartimaeusnek for ModMixins",
-        "logoFile": "",
+        "credits": "Maintained by Max-Haswell. Original author: mitchej123. Thanks: GTNewHorizons Team, bartimaeusnek (ModMixins), LegacyModdingMC Team (UniMixins), Minecraft Forge / FML teams.",
+        "logoFile": "assets/hodgepodge/logo.png",
         "screenshots": [],
         "dependencies": []
     }
