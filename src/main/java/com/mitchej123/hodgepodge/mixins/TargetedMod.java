@@ -77,6 +77,7 @@ public enum TargetedMod implements ITargetMod {
     PROJECTE("ProjectE"),
     RAILCRAFT("Railcraft"),
     SUPERNOVA("com.mitchej123.supernova.core.SupernovaCore", "supernova"),
+    CHUNKAPI("com.falsepattern.chunk.api.DataManager", "chunkapi"),
     THAUMCRAFT("Thaumcraft"), // "thaumcraft.codechicken.core.launch.DepLoader"
     THERMALDYNAMICS("ThermalDynamics"),
     THERMALEXPANSION("ThermalExpansion"),

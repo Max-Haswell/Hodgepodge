@@ -463,6 +463,15 @@ public enum Mixins implements IMixins {
             .addCommonMixins("minecraft.world.MixinWorldProvider_FixResetRainAndThunder")
             .setApplyIf(() -> FixesConfig.fixResetRainAndThunder)
             .setPhase(Phase.EARLY)),
+    FIX_CLIENT_SKYLIGHT_SUBTRACTED(new MixinBuilder("Fix skylightSubtracted not updating client-side")
+            .addClientMixins("minecraft.client.MixinWorldClient_UpdateSkylightSubtracted")
+            .setApplyIf(() -> FixesConfig.fixClientSkylightSubtracted)
+            .setPhase(Phase.EARLY)),
+    FIX_THUNDER_SYNC(new MixinBuilder()
+            .addCommonMixins("minecraft.server.MixinServerConfigurationManager_FixThunderSync")
+            .addClientMixins("minecraft.network.MixinNetHandlerPlayClient_SyncThundering")
+            .setApplyIf(() -> FixesConfig.fixThunderSync)
+            .setPhase(Phase.EARLY)),
     FIX_EATING_STACKED_STEW(new MixinBuilder("Stacked Mushroom Stew Eating Fix")
             .addCommonMixins("minecraft.item.MixinItemSoup")
             .setApplyIf(() -> FixesConfig.fixEatingStackedStew)
@@ -669,6 +678,21 @@ public enum Mixins implements IMixins {
                     "minecraft.storage.AccessorAnvilChunkLoaderPendingChunk")
             .setApplyIf(() -> FixesConfig.fixChunkLoadDuringSave)
             .setPhase(Phase.EARLY)),
+    TRACK_CHUNK_POPULATION_STATE(new MixinBuilder("Track which populations wrote into a chunk, to know when it has all its blocks")
+            .addCommonMixins(
+                    "minecraft.world.chunk.MixinChunk_PopulationState",
+                    "minecraft.world.chunk.MixinChunkProviderServer_PopulationState")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState)
+            .setPhase(Phase.EARLY)),
+    SAVE_CHUNK_POPULATION_STATE(new MixinBuilder("Save the population state in the chunk NBT, with ChunkAPI a data manager saves it")
+            .addExcludedMod(TargetedMod.CHUNKAPI)
+            .addCommonMixins("minecraft.storage.MixinAnvilChunkLoader_PopulationState")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState)
+            .setPhase(Phase.EARLY)),
+    TRACK_CHUNK_POPULATION_WRITES(new MixinBuilder("Report writes of populations into chunks that already have all their blocks")
+            .addCommonMixins("minecraft.world.chunk.MixinChunk_TrackPopulationWrites")
+            .setApplyIf(() -> FixesConfig.trackChunkPopulationState && FixesConfig.trackChunkPopulationWrites)
+            .setPhase(Phase.EARLY)),
     THREADED_WORLDDATA_SAVING(new MixinBuilder()
             .addCommonMixins(
                     "minecraft.storage.MixinMapStorage_threadedIO",
@@ -730,6 +754,10 @@ public enum Mixins implements IMixins {
     FIX_HOTBAR_SELECTION_HEIGHT(new MixinBuilder("Draw the full hotbar selection frame")
             .addClientMixins("forge.MixinGuiIngameForge_HotbarSelectionHeight")
             .setApplyIf(() -> FixesConfig.fixHotbarSelectionHeight)
+            .setPhase(Phase.EARLY)),
+    FIX_MOUNTED_FOOD_BAR(new MixinBuilder("Draw the food bar when riding a boat or other non-living entity")
+            .addClientMixins("forge.MixinGuiIngameForge_MountedFood")
+            .setApplyIf(() -> FixesConfig.fixMountedFoodBar)
             .setPhase(Phase.EARLY)),
     FIX_OPENGUIHANDLER_WINDOWID(new MixinBuilder("Fix OpenGuiHandler")
             .addCommonMixins("fml.MixinOpenGuiHandler")

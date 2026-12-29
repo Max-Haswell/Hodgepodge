@@ -16,6 +16,16 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     public static boolean fixChunkLoadDuringSave;
 
+    @Config.Comment("Track which populations wrote into a chunk, see ChunkPopulationHelper")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean trackChunkPopulationState;
+
+    @Config.Comment("Report populations writing into finished chunks, see ChunkPopulationHelper.FinishedChunkWriteListener")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean trackChunkPopulationWrites;
+
     @Config.Comment("Fix Vanilla IOOBE when rendering chunks at a distance larger than 16")
     @Config.DefaultBoolean(true)
     public static boolean fixVanillaIOOBERenderDistance;
@@ -621,6 +631,16 @@ public class FixesConfig {
     @Config.RequiresMcRestart
     public static boolean fixResetRainAndThunder;
 
+    @Config.Comment("Recalculate skylightSubtracted every client tick, fixing stale light at night and during rain/thunder")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixClientSkylightSubtracted;
+
+    @Config.Comment("Send the raw thunderingStrength to clients instead of the weighted value, fixing thunder sync")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixThunderSync;
+
     @Config.Comment("Make a deep copy when sending objects from the data watcher to the client in SinglePlayer")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
@@ -680,6 +700,11 @@ public class FixesConfig {
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean fixHotbarSelectionHeight;
+
+    @Config.Comment("Draw the food bar when riding a boat or other non-living entity")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fixMountedFoodBar;
 
     @Config.Comment("Split mob drops larger than the item's max stack size into multiple valid sized stacks")
     @Config.DefaultBoolean(true)
