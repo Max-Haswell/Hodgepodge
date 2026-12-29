@@ -30,7 +30,8 @@ public class BukkitSpawnReasonHelper {
                     World.class,
                     "addEntity",
                     MethodType.methodType(boolean.class, Entity.class, spawnReasonClass));
-        } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException ignored) {}
+        } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException | IllegalArgumentException
+                | ClassCastException ignored) {}
 
         SPAWN_REASON_NATURAL = natural;
         SPAWN_REASON_CHUNK_GEN = chunkGen;

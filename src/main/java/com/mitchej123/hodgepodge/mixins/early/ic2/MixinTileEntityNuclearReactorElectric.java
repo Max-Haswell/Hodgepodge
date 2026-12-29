@@ -25,7 +25,7 @@ public abstract class MixinTileEntityNuclearReactorElectric extends TileEntityIn
             }
             return sum;
         } else {
-            return this.invSlots.get(0).size();
+            return this.invSlots.isEmpty() ? 0 : this.invSlots.get(0).size();
         }
     }
 }

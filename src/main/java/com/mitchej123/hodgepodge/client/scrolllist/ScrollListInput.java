@@ -153,13 +153,16 @@ public final class ScrollListInput {
 
     private static int thumbHeight(IScrollList list) {
         int view = list.hodgepodge$getBottom() - list.hodgepodge$getTop();
-        int height = view * view / list.hodgepodge$getContentHeight();
+        int contentHeight = list.hodgepodge$getContentHeight();
+        int height = contentHeight > 0 ? view * view / contentHeight : view;
         return Math.min(Math.max(height, 32), view - 8);
     }
 
     private static int thumbTop(IScrollList list, int thumbHeight) {
+        int max = maxScroll(list);
+        if (max <= 0) return list.hodgepodge$getTop();
         int view = list.hodgepodge$getBottom() - list.hodgepodge$getTop();
-        return (int) list.hodgepodge$getScroll() * (view - thumbHeight) / maxScroll(list) + list.hodgepodge$getTop();
+        return (int) list.hodgepodge$getScroll() * (view - thumbHeight) / max + list.hodgepodge$getTop();
     }
 
     private static boolean contains(IScrollList list, int x, int y) {

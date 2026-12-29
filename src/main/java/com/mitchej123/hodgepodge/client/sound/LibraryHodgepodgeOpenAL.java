@@ -114,7 +114,8 @@ public class LibraryHodgepodgeOpenAL extends LibraryLWJGLOpenAL {
 
             private void configureRouting() {
                 // A previous owner can retain a stale channel reference after the channel is reassigned.
-                if (attachedSource != null && attachedSource.channel == this && ALSource != null) {
+                if (attachedSource != null && attachedSource.channel == this && ALSource != null
+                        && !ALSource.isEmpty()) {
                     final int alSource = ALSource.get(0);
                     final boolean positional = attachedSource.attModel != SoundSystemConfig.ATTENUATION_NONE;
                     SpatializeSupport.apply(alSource, positional);
