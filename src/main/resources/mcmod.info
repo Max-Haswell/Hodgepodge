@@ -7,9 +7,9 @@
         "mcversion": "${minecraftVersion}",
         "url": "https://github.com/Max-Haswell/Hodgepodge",
         "updateUrl": "",
-        "authorList": ["Max-Haswell", "mitchej123", "GTNewHorizons Team"],
+        "authorList": ["Max-Haswell"],
         "license": "LGPL v3",
-        "credits": "Maintained by Max-Haswell. Original author: mitchej123. Thanks: GTNewHorizons Team, bartimaeusnek (ModMixins), LegacyModdingMC Team (UniMixins), Minecraft Forge / FML teams.",
+        "credits": "Original author: mitchej123. Thanks: GTNewHorizons Team, bartimaeusnek (ModMixins), LegacyModdingMC Team (UniMixins), Minecraft Forge / FML teams.",
         "logoFile": "assets/hodgepodge/logo.png",
         "screenshots": [],
         "dependencies": []
