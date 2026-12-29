@@ -28,7 +28,11 @@ public class MixinMinecraftServer_RconThreadingFix {
                 .callFromMainThread(() -> instance.executeCommand(sender, command));
         try {
             return (int) ret.get();
-        } catch (InterruptedException | ExecutionException e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            FMLLog.severe(e.toString());
+            return 0;
+        } catch (ExecutionException e) {
             FMLLog.severe(e.toString());
             return 0;
         }

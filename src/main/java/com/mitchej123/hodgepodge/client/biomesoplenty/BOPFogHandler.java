@@ -19,8 +19,8 @@ public class BOPFogHandler {
 
     private static AtomicInteger ticks = new AtomicInteger(-100);
 
-    private static float farPlaneDistanceScale = 0.75f;
-    private static float farPlaneDistanceM;
+    private static volatile float farPlaneDistanceScale = 0.75f;
+    private static volatile float farPlaneDistanceM;
 
     public static void onRenderFog(EntityViewRenderEvent.RenderFogEvent event, FogHandler fogHandler) {
         if (ASMConfig.bopFogDisable) return;

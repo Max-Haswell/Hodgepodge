@@ -1,11 +1,12 @@
 package com.mitchej123.hodgepodge.core.shared;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.Locale;
 
 import net.minecraft.launchwrapper.Launch;
 
@@ -32,7 +33,7 @@ public final class FileLogger implements AutoCloseable {
         if (timeFormat == null) {
             dateFormat = null;
         } else {
-            dateFormat = new SimpleDateFormat(timeFormat);
+            dateFormat = new SimpleDateFormat(timeFormat, Locale.ROOT);
         }
         if (logFolder == null) {
             logFolder = new File("");
@@ -53,8 +54,8 @@ public final class FileLogger implements AutoCloseable {
             }
         }
         try {
-            printStream = new PrintStream(new FileOutputStream(logFile, true));
-        } catch (FileNotFoundException e) {
+            printStream = new PrintStream(new FileOutputStream(logFile, true), true, StandardCharsets.UTF_8.name());
+        } catch (IOException e) {
             Common.log.error(e);
         }
     }
