@@ -40,7 +40,7 @@ public class ScrollbarRenderer {
 
     public static void drawScrollbar(int scrollBarX, int top, int trackHeight, int contentHeight, float scrollAmount,
             int scrollRange) {
-        if (scrollRange <= 0) {
+        if (scrollRange <= 0 || contentHeight <= 0) {
             return;
         }
 

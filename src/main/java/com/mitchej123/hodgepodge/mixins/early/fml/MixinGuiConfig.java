@@ -3,6 +3,7 @@ package com.mitchej123.hodgepodge.mixins.early.fml;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import net.minecraft.client.gui.GuiScreen;
@@ -124,7 +125,7 @@ public abstract class MixinGuiConfig extends GuiScreen {
     @Inject(method = "updateScreen", at = @At(value = "TAIL"))
     private void hodgepodge$updateElements(CallbackInfo ci) {
         hodgepodge$searchBar.updateCursorCounter();
-        String searchText = hodgepodge$searchBar.getText().toLowerCase();
+        String searchText = hodgepodge$searchBar.getText().toLowerCase(Locale.ROOT);
         if (!searchText.isEmpty()) {
             if (searchText.equals(hodgepodge$localLastSearch)) return;
             hodgepodge$lastSearch = hodgepodge$localLastSearch = searchText;
@@ -153,8 +154,8 @@ public abstract class MixinGuiConfig extends GuiScreen {
 
     @Unique
     private boolean hodgepodge$doesElementMatchSearch(IConfigElement<?> element, String search) {
-        String name = element.getName().toLowerCase();
-        String lang = StatCollector.translateToLocal(element.getLanguageKey()).toLowerCase();
+        String name = element.getName().toLowerCase(Locale.ROOT);
+        String lang = StatCollector.translateToLocal(element.getLanguageKey()).toLowerCase(Locale.ROOT);
         boolean matches = name.contains(search) || lang.contains(search);
 
         if (!element.isProperty() && !matches) {

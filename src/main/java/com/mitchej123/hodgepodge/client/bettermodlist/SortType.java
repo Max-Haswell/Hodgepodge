@@ -53,6 +53,6 @@ public enum SortType {
     }
 
     public String getName() {
-        return I18n.format("bettermodlist.sort." + this.name().toLowerCase());
+        return I18n.format("bettermodlist.sort." + this.name().toLowerCase(Locale.ROOT));
     }
 }

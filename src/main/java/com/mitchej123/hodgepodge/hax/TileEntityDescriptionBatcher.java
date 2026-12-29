@@ -256,7 +256,11 @@ public class TileEntityDescriptionBatcher {
                     continue;
                 }
 
-                client.handleUpdateTileEntity(packet);
+                try {
+                    client.handleUpdateTileEntity(packet);
+                } catch (Exception e) {
+                    LOGGER.error("Error handling packet update!", e);
+                }
             }
 
             if (data.isReadable()) {
