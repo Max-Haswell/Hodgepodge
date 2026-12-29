@@ -1,6 +1,7 @@
 package com.mitchej123.hodgepodge.mixins.late.bibliocraft;
 
 import java.net.URI;
+import java.net.URLDecoder;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,6 +19,11 @@ public class MixinPaintingUtil {
                     target = "Ljava/net/URLDecoder;decode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"),
             remap = false)
     private static String hodgepodge$fixJarPath(String path, String encoding) throws Exception {
-        return URI.create("file://" + path).getPath();
+        try {
+            return URI.create("file://" + path).getPath();
+        } catch (IllegalArgumentException e) {
+            // Not a valid URI (e.g. a plain file path with spaces or backslashes): keep the original decoding.
+            return URLDecoder.decode(path, encoding);
+        }
     }
 }
