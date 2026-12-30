@@ -26,6 +26,9 @@ public enum TargetedMod implements ITargetMod {
     BUKKIT(null, null, "org.bukkit.World"),
     CANDYCRAFT("candycraftmod"),
     COFH_CORE("cofh.asm.LoadingPlugin", "CoFHCore"),
+    // Some CoFHCore builds dropped the long-dead update checker class; gating on the class itself avoids a spurious
+    // "Mixin target was not found" warning there.
+    COFH_CORE_WITH_UPDATE_CHECKER(null, null, "cofh.mod.updater.UpdateCheckThread"),
     DAMAGE_INDICATORS("DamageIndicatorsMod"),
     DRAGONAPI("Reika.DragonAPI.Auxiliary.DragonAPIASMHandler", "DragonAPI"),
     DREAMCRAFT("com.dreammaster.coremod.DreamCoreMod", "dreamcraft"),

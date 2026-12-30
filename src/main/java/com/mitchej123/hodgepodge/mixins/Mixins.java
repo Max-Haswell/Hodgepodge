@@ -1612,7 +1612,7 @@ public enum Mixins implements IMixins {
     COFH_CORE_UPDATE_CHECK(new MixinBuilder("Yeet COFH Core Update Check")
             .addCommonMixins("cofhcore.MixinCoFHCoreUpdateCheck")
             .setApplyIf(() -> FixesConfig.removeUpdateChecks)
-            .addRequiredMod(TargetedMod.COFH_CORE)
+            .addRequiredMod(TargetedMod.COFH_CORE_WITH_UPDATE_CHECKER)
             .setPhase(Phase.EARLY)),
     BIBLIOCRAFT_UPDATE_CHECK(new MixinBuilder("Yeet Bibliocraft Update Check")
             .addClientMixins("bibliocraft.MixinVersionCheck")
