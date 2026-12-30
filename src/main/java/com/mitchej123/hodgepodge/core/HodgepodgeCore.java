@@ -154,7 +154,11 @@ public class HodgepodgeCore implements IFMLLoadingPlugin, IEarlyMixinLoader {
                         .info("[HodgepodgeCoreCompat] Disabled CoreTweaks conflicting mixin: enhanceMapStorageErrors");
                 makamys.coretweaks.Config.enhanceMapStorageErrors.disable();
             }
-        } catch (ClassNotFoundException ignored) {}
+        } catch (ClassNotFoundException ignored) {
+        } catch (Throwable t) {
+            // Present but incompatible CoreTweaks must not abort startup over an optional compat toggle
+            FMLRelaunchLog.warning("[HodgepodgeCoreCompat] CoreTweaks compat shim failed: %s", t);
+        }
 
         if (replaceCoFHCoreAT) {
             return "com.mitchej123.hodgepodge.core.CoFHCoreAccessTransformer";

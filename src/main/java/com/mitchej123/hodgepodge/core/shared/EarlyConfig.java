@@ -34,7 +34,8 @@ public final class EarlyConfig {
         if (configLocation.exists()) {
             try (Reader r = new BufferedReader(new FileReader(configLocation))) {
                 config.load(r);
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
+                // RuntimeException: Properties.load throws IllegalArgumentException on a malformed unicode escape
                 LOGGER.error("Error reading configuration file. Will use defaults", e);
             }
         } else {
