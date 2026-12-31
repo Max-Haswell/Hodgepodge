@@ -100,14 +100,12 @@ public final class DumpTextureAtlasCommand extends CommandBase {
             ResourceLocation resourceLocation = completeResourceLocation(basePath, new ResourceLocation(spriteName));
             String line = formatLine(resourceLocation, entry.getValue());
             allEntries.append(line).append('\n');
-            try {
-                InputStream is = Minecraft.getMinecraft().getResourceManager().getResource(resourceLocation)
-                        .getInputStream();
+            try (InputStream is = Minecraft.getMinecraft().getResourceManager().getResource(resourceLocation)
+                    .getInputStream()) {
                 BufferedImage image = ImageIO.read(is);
-                if (isImageEmpty(image)) {
+                if (image == null || isImageEmpty(image)) {
                     emptyEntries.append(line).append('\n');
                 }
-                is.close();
 
             } catch (Exception e) {
                 erroredEntries.append(line).append('\n');

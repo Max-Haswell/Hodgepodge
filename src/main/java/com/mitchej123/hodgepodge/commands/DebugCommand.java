@@ -125,6 +125,9 @@ public class DebugCommand extends CommandBase {
                 player.inventory.inventoryChanged = true;
                 player.inventoryContainer.detectAndSendChanges();
                 break;
+            default:
+                printHelp(sender);
+                break;
         }
     }
 }
