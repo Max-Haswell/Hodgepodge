@@ -252,7 +252,7 @@ public class SpeedupOreDictionaryTransformer implements IClassTransformer, Opcod
                     while(next != null && next.getOpcode() != ASTORE) {
                         next = next.getNext();
                     }
-                    if (next.getOpcode() == ASTORE && next instanceof VarInsnNode vNode && vNode.var == 1) {
+                    if (next != null && next.getOpcode() == ASTORE && next instanceof VarInsnNode vNode && vNode.var == 1) {
                         vNode.setOpcode(ISTORE);
                     }
                     while(next != null && next.getOpcode() != ALOAD) {
