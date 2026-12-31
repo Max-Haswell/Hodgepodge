@@ -178,8 +178,8 @@ public abstract class MixinFontRenderer_FallbackShadow {
         boolean shadowActive = false;
         boolean customShadowActive = false;
         int customShadowColor = 0;
-        int curColor = ((int) (this.red * 255.0f) << 16) | ((int) (this.blue * 255.0f) << 8)
-                | ((int) (this.green * 255.0f));
+        int curColor = ((int) (this.red * 255.0f) << 16) | ((int) (this.green * 255.0f) << 8)
+                | ((int) (this.blue * 255.0f));
         int initialColor = curColor;
         boolean curBold = false;
         boolean curItalic = false;
@@ -214,12 +214,11 @@ public abstract class MixinFontRenderer_FallbackShadow {
                 }
 
                 int idx = hodgepodge$FORMAT_CODES.indexOf(next);
-                if (idx < 16) {
+                if (idx >= 0 && idx < 16) {
                     curBold = false;
                     curItalic = false;
                     curRandom = false;
-                    int colorIdx = (idx < 0 || idx > 15) ? 15 : idx;
-                    curColor = this.colorCode[colorIdx];
+                    curColor = this.colorCode[idx];
                 } else if (idx == 16) {
                     curRandom = true;
                 } else if (idx == 17) {
@@ -271,6 +270,6 @@ public abstract class MixinFontRenderer_FallbackShadow {
 
         this.posX = startPosX;
         this.posY = startPosY;
-        setColor(this.red, this.blue, this.green, this.alpha);
+        setColor(this.red, this.green, this.blue, this.alpha);
     }
 }

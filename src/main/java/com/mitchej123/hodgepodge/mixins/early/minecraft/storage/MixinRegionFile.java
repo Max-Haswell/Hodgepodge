@@ -143,7 +143,7 @@ public abstract class MixinRegionFile {
                 // Hodgepodge: max length => read real length from the chunk data
                 if (length == 255) {
                     // if sector pointer is valid
-                    if ((offset >> 8) <= this.sectorFree.size()) {
+                    if ((offset >> 8) < this.sectorFree.size()) {
                         // seek to the sector pointer
                         dataFile.seek((offset >> 8) * SECTOR_LLENGTH);
                         length = (dataFile.readInt() + 4) / SECTOR_LENGTH + 1;
