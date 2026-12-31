@@ -1,5 +1,7 @@
 package com.mitchej123.hodgepodge.client;
 
+import java.util.Locale;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.util.MathHelper;
@@ -22,7 +24,7 @@ public final class AllocationRateHUD {
             final String text = this.updateText();
             final int strWidth = fr.getStringWidth(text);
             fr.drawStringWithShadow(text, event.resolution.getScaledWidth() - strWidth - 2, 2, 0xFFFFFFFF);
-            fr.drawStringWithShadow(String.format("FPS: %d", mc.debugFPS), 2, 2, 0xFFFFFFFF);
+            fr.drawStringWithShadow(String.format(Locale.ROOT, "FPS: %d", mc.debugFPS), 2, 2, 0xFFFFFFFF);
         }
     }
 
@@ -33,7 +35,7 @@ public final class AllocationRateHUD {
             final long memDiff = lastFreeMemory - currentFreeMemory;
             final double seconds = (currentTime - lastUpdateTime) / 1_000_000_000.0;
             final int allocationRate = MathHelper.floor_double(memDiff / seconds / (1024.0 * 1024.0));
-            cachedText = String.format("Allocation rate: %s MB/s", allocationRate);
+            cachedText = String.format(Locale.ROOT, "Allocation rate: %s MB/s", allocationRate);
             lastFreeMemory = currentFreeMemory;
             lastUpdateTime = currentTime;
         }

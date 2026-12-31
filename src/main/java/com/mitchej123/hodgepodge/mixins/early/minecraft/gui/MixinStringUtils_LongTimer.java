@@ -1,5 +1,7 @@
 package com.mitchej123.hodgepodge.mixins.early.minecraft.gui;
 
+import java.util.Locale;
+
 import net.minecraft.util.StringUtils;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,9 +21,9 @@ public class MixinStringUtils_LongTimer {
         seconds %= 60;
 
         if (minutes < 60) {
-            return String.format("%d:%02d", minutes, seconds);
+            return String.format(Locale.ROOT, "%d:%02d", minutes, seconds);
         }
 
-        return String.format("%d:%02d:%02d", minutes / 60, minutes % 60, seconds);
+        return String.format(Locale.ROOT, "%d:%02d:%02d", minutes / 60, minutes % 60, seconds);
     }
 }

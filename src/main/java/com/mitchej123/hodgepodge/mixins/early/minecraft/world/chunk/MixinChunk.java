@@ -1,5 +1,7 @@
 package com.mitchej123.hodgepodge.mixins.early.minecraft.world.chunk;
 
+import java.util.Locale;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
@@ -51,6 +53,7 @@ public class MixinChunk {
                 nbt = "<error happened when serializing to string: " + e.getMessage() + ">";
             }
             final String message = String.format(
+                    Locale.ROOT,
                     "Tile entity of type %s (%s) reports coordinates of (%d, %d, %d) that lie outside of the bounds of chunk (x=%d, z=%d) in dimension %d - ending up with illegal in-chunk coordinates of (%d, %d, %d). Serialized NBT of the offending TE: %s",
                     tile.getClass().getName(),
                     tile.getClass().getProtectionDomain().getCodeSource().getLocation(),

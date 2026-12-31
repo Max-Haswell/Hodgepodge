@@ -1,5 +1,7 @@
 package com.mitchej123.hodgepodge.client;
 
+import java.util.Locale;
+
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
@@ -27,6 +29,7 @@ public class ChunkGenDebugHandler {
         event.left.add("");
         event.left.add(
                 String.format(
+                        Locale.ROOT,
                         "[ChunkGen] used: %5.1f/%5.1fms  avg: ter %6.1fms pop %6.1fms",
                         s.getSnapBudgetUsedMs(),
                         s.getSnapBudgetAvailMs(),
@@ -34,6 +37,7 @@ public class ChunkGenDebugHandler {
                         s.getPopulateEmaMs()));
         event.left.add(
                 String.format(
+                        Locale.ROOT,
                         "[ChunkGen] genQ: %4d  popQ: %4d  pipe: %4d  gen: %2d  pop: %2d",
                         s.getSnapGenQueue(),
                         s.getSnapPopQueue(),
@@ -42,6 +46,7 @@ public class ChunkGenDebugHandler {
                         s.getSnapPopCount()));
         event.left.add(
                 String.format(
+                        Locale.ROOT,
                         "[ChunkGen] blocked: %4d  popLoads: %4d  stuck: %4d  fills: %4d  debt: %7.1fms",
                         s.getSnapBlockedLoads(),
                         s.getSnapPopulationLoads(),

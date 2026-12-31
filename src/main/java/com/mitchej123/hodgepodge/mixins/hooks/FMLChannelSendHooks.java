@@ -1,5 +1,7 @@
 package com.mitchej123.hodgepodge.mixins.hooks;
 
+import java.util.Locale;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 
@@ -110,6 +112,7 @@ public final class FMLChannelSendHooks {
             case ALLAROUNDPOINT -> {
                 if (args instanceof NetworkRegistry.TargetPoint p) {
                     yield String.format(
+                            Locale.ROOT,
                             "players within %.0f of (%.0f, %.0f, %.0f) in dimension %d",
                             p.range,
                             p.x,

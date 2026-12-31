@@ -1,5 +1,7 @@
 package com.mitchej123.hodgepodge.mixins.early.minecraft.world;
 
+import java.util.Locale;
+
 import net.minecraft.block.Block;
 import net.minecraft.world.WorldServer;
 
@@ -24,6 +26,7 @@ public class MixinWorldServer_LimitUpdateRecursion {
         if (hodgepodge$currentBlockUpdateRecursiveCalls >= FixesConfig.limitRecursiveBlockUpdateDepth) {
             final StackOverflowError error = new StackOverflowError(
                     String.format(
+                            Locale.ROOT,
                             "Too many recursive block updates (%d) at world %d, block %s (%d, %d, %d) - aborting further block updates",
                             hodgepodge$currentBlockUpdateRecursiveCalls,
                             ((WorldServer) (Object) this).provider.dimensionId,
