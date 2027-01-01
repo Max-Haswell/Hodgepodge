@@ -141,9 +141,11 @@ public final class DumpTextureAtlasCommand extends CommandBase {
     }
 
     private static ResourceLocation completeResourceLocation(String basePath, ResourceLocation location) {
+        // basePath already ends with '/', so joining with another '/' would not match zip entry names
+        final String dir = basePath.endsWith("/") ? basePath.substring(0, basePath.length() - 1) : basePath;
         return new ResourceLocation(
                 location.getResourceDomain(),
-                String.format("%s/%s%s", basePath, location.getResourcePath(), ".png"));
+                String.format("%s/%s%s", dir, location.getResourcePath(), ".png"));
     }
 
     private static String formatLine(ResourceLocation rl, TextureAtlasSprite sprite) {
