@@ -3,8 +3,6 @@ package com.mitchej123.hodgepodge.hax;
 import java.util.List;
 import java.util.Map;
 
-import org.jetbrains.annotations.NotNull;
-
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
@@ -25,7 +23,9 @@ public class FastIntCache {
         return caches.remove(caches.size() - 1);
     }
 
-    public static synchronized void releaseCache(int @NotNull [] cache) {
+    public static synchronized void releaseCache(int[] cache) {
+        // Callers hand over a @Share slot that stays null when its capture point never ran
+        if (cache == null) return;
         final int level = (cache.length <= SMALLEST) ? MIN_LEVEL : 32 - Integer.numberOfLeadingZeros(cache.length - 1);
         cachedObjects.computeIfAbsent(level, i -> new ObjectArrayList<>()).add(cache);
     }

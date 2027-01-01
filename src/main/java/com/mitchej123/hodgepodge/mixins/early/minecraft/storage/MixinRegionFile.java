@@ -124,6 +124,12 @@ public abstract class MixinRegionFile {
                 dataFile.write(emptySector, 0, missing);
             }
 
+            // A file truncated to a single sector still needs both header sectors
+            if (dataFile.length() < 2 * SECTOR_LLENGTH) {
+                dataFile.write(emptySector);
+                this.sizeDelta += SECTOR_LENGTH;
+            }
+
             int numSectors = (int) (dataFile.length() / SECTOR_LLENGTH);
             this.sectorFree = new ArrayList<>(numSectors);
 
