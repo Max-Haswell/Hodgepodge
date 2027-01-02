@@ -13,6 +13,10 @@ public class MixinVoiceChatServer {
     void hodgepodge$stopServerThread(Thread instance) {
         // A manual shutdown signal was already sent earlier, and Thread.stop crashes on newer Java versions
         // Force into daemon mode to allow a clean shutdown to happen.
-        instance.setDaemon(true);
+        try {
+            instance.setDaemon(true);
+        } catch (IllegalThreadStateException ignored) {
+            // Thread is still alive; the manual shutdown signal sent earlier will stop it.
+        }
     }
 }
