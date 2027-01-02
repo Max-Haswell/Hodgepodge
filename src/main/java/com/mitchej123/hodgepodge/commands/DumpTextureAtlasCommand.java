@@ -50,24 +50,36 @@ public final class DumpTextureAtlasCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
+        boolean blocksCopied = true;
         try {
             dumpAtlas(TextureMap.locationBlocksTexture);
         } catch (Exception e) {
+            blocksCopied = false;
             Common.log.error(e);
             sender.addChatMessage(
                     new ChatComponentText(
                             EnumChatFormatting.RED
                                     + "Failed to copy the block texture atlas. See logs for more info."));
         }
+        boolean itemsCopied = true;
         try {
             dumpAtlas(TextureMap.locationItemsTexture);
         } catch (Exception e) {
+            itemsCopied = false;
             Common.log.error(e);
             sender.addChatMessage(
                     new ChatComponentText(
                             EnumChatFormatting.RED + "Failed to copy the item texture atlas. See logs for more info."));
         }
-        sender.addChatMessage(new ChatComponentText("Copied both atlases to your /.minecraft/debug folder."));
+        if (blocksCopied && itemsCopied) {
+            sender.addChatMessage(new ChatComponentText("Copied both atlases to your /.minecraft/debug folder."));
+        } else if (blocksCopied) {
+            sender.addChatMessage(
+                    new ChatComponentText("Copied the block texture atlas to your /.minecraft/debug folder."));
+        } else if (itemsCopied) {
+            sender.addChatMessage(
+                    new ChatComponentText("Copied the item texture atlas to your /.minecraft/debug folder."));
+        }
     }
 
     private static void dumpAtlas(ResourceLocation location) throws Exception {

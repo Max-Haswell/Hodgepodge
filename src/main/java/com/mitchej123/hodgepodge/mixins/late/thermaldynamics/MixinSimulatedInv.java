@@ -18,14 +18,14 @@ public class MixinSimulatedInv {
 
     @Inject(method = "func_70301_a", at = @At("HEAD"), remap = false, cancellable = true)
     public void func_70301_a(int par1, CallbackInfoReturnable<ItemStack> cir) {
-        if (this.items.length <= par1) {
+        if (par1 < 0 || this.items.length <= par1) {
             cir.setReturnValue(null);
         }
     }
 
     @Inject(method = "func_70304_b", at = @At("HEAD"), remap = false, cancellable = true)
     public void func_70304_b(int par1, CallbackInfoReturnable<ItemStack> cir) {
-        if (this.items.length <= par1) {
+        if (par1 < 0 || this.items.length <= par1) {
             cir.setReturnValue(null);
         }
     }
