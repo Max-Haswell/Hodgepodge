@@ -58,7 +58,9 @@ public class EnumValuesTransformer implements RfbClassTransformer, Opcodes {
     public boolean transformClassIfNeeded(@NotNull ExtensibleClassLoader classLoader, @NotNull Context context,
             @Nullable Manifest manifest, @NotNull String className, @NotNull ClassNodeHandle classNode) {
         final ClassNode cn = classNode.getNode();
-        assert cn != null;
+        if (cn == null) {
+            return false;
+        }
         final boolean changed = transformClassNode(cn);
         if (changed) {
             classNode.computeMaxs();

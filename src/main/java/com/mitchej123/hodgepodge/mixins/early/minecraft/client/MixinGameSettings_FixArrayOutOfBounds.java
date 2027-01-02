@@ -14,7 +14,7 @@ public class MixinGameSettings_FixArrayOutOfBounds {
 
     @Inject(method = "getKeyDisplayString", at = @At("HEAD"), cancellable = true)
     private static void hodgepodge$fixArrayOutOFBounds(int keycode, CallbackInfoReturnable<String> cir) {
-        if (keycode > Keyboard.KEYBOARD_SIZE - 1) {
+        if (keycode < 0 || keycode > Keyboard.KEYBOARD_SIZE - 1) {
             cir.setReturnValue(EnumChatFormatting.RED + "ERROR");
         }
     }
