@@ -17,6 +17,6 @@ public class MixinBibliocraftItem_TooltipMetaSafety {
     private String safeIndexArray(String[] array, int index) {
         // No point to localize this, this is an error state, and the name of the item has most likely also failed to
         // localize.
-        return index < array.length ? array[index] : "Invalid Color";
+        return index >= 0 && index < array.length ? array[index] : "Invalid Color";
     }
 }

@@ -63,6 +63,6 @@ public class MixinBiblioWoodItem_MetaSafety {
     private String safeIndexArray(String[] array, int index) {
         // This will result in unlocalized text, but that's arguably better than displaying one of the existing names or
         // crashing.
-        return index < array.length ? array[index] : "invalid";
+        return index >= 0 && index < array.length ? array[index] : "invalid";
     }
 }
