@@ -11,10 +11,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+
 import cpw.mods.fml.client.GuiScrollingList;
 
 @Mixin(GuiScrollingList.class)
-public class MixinGuiScrollingList {
+public abstract class MixinGuiScrollingList {
 
     @Shadow(remap = false)
     @Final
@@ -52,10 +55,15 @@ public class MixinGuiScrollingList {
                 (int) ((this.bottom - this.top) * scaleH));
     }
 
-    @Inject(method = "drawScreen", at = @At("TAIL"), remap = false)
-    private void hodgepodge$glDisableScissor(CallbackInfo ci) {
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
-
+    // The disable must run in a finally: a TAIL inject is skipped when drawScreen throws after the scissor was
+    // enabled, and the leftover GL_SCISSOR_TEST would then clip every later screen.
+    @WrapMethod(method = "drawScreen", remap = false)
+    private void hodgepodge$glDisableScissorOnExit(int mouseX, int mouseY, float partialTicks, Operation<Void> original) {
+        try {
+            original.call(mouseX, mouseY, partialTicks);
+        } finally {
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        }
     }
 
 }

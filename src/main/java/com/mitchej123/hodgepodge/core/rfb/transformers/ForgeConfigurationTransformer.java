@@ -114,7 +114,7 @@ public class ForgeConfigurationTransformer implements RfbClassTransformer, Opcod
                     }
                 } else if (aInsn.getOpcode() == ICONST_0) {
                     final AbstractInsnNode nextNode = aInsn.getNext();
-                    if (nextNode.getOpcode() == ANEWARRAY && nextNode instanceof TypeInsnNode tInsn && "java/lang/String".equals(tInsn.desc)) {
+                    if (nextNode != null && nextNode.getOpcode() == ANEWARRAY && nextNode instanceof TypeInsnNode tInsn && "java/lang/String".equals(tInsn.desc)) {
                         mn.instructions.insert(nextNode,
                                 new MethodInsnNode(
                                         INVOKESTATIC,
@@ -229,7 +229,7 @@ public class ForgeConfigurationTransformer implements RfbClassTransformer, Opcod
                     if (aInsn.getOpcode() == NEW && aInsn instanceof TypeInsnNode tInsn
                             && "java/util/TreeMap".equals(tInsn.desc)) {
                         AbstractInsnNode secondNode = aInsn.getNext();
-                        if (secondNode.getOpcode() == DUP) {
+                        if (secondNode != null && secondNode.getOpcode() == DUP) {
                             AbstractInsnNode thirdNode = secondNode.getNext();
                             if (thirdNode instanceof MethodInsnNode mInsn && isTreeMapInit(mInsn)) {
                                 tInsn.desc = OPEN_MAP_INTERNAL;

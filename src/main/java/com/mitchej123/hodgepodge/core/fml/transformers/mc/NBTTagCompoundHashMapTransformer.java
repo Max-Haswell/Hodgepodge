@@ -124,9 +124,9 @@ public class NBTTagCompoundHashMapTransformer implements IClassTransformer, Opco
         for (AbstractInsnNode node : mn.instructions.toArray()) {
             if (node.getOpcode() == NEW && node instanceof TypeInsnNode tNode && tNode.desc.equals(HASHMAP)) {
                 AbstractInsnNode secondNode = node.getNext();
-                if (secondNode.getOpcode() == DUP) {
+                if (secondNode != null && secondNode.getOpcode() == DUP) {
                     AbstractInsnNode thirdNode = secondNode.getNext();
-                    if (thirdNode.getOpcode() == INVOKESPECIAL && thirdNode instanceof MethodInsnNode mNode
+                    if (thirdNode != null && thirdNode.getOpcode() == INVOKESPECIAL && thirdNode instanceof MethodInsnNode mNode
                             && mNode.name.equals(INIT)
                             && mNode.desc.equals(EMPTY_DESC)
                             && mNode.owner.equals(HASHMAP)) {
@@ -165,7 +165,8 @@ public class NBTTagCompoundHashMapTransformer implements IClassTransformer, Opco
         mn.instructions.clear();
         mn.exceptions.clear();
         mn.tryCatchBlocks.clear();
-        mn.localVariables.clear();
+        // localVariables is null when the target class was compiled without a LocalVariableTable
+        if (mn.localVariables != null) mn.localVariables.clear();
         mn.visitCode();
         Label label0 = new Label();
         mn.visitLabel(label0);

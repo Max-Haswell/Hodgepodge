@@ -76,9 +76,9 @@ public class SpeedupLongIntHashMapTransformer implements IClassTransformer, Opco
             for (AbstractInsnNode node = mn.instructions.getFirst(); node != null; node = node.getNext()) {
                 if (node.getOpcode() == NEW && node instanceof TypeInsnNode tNode && isTargetDesc(tNode.desc)) {
                     final AbstractInsnNode secondNode = node.getNext();
-                    if (secondNode.getOpcode() == DUP) {
+                    if (secondNode != null && secondNode.getOpcode() == DUP) {
                         final AbstractInsnNode thirdNode = secondNode.getNext();
-                        if (thirdNode.getOpcode() == INVOKESPECIAL && thirdNode instanceof MethodInsnNode mNode
+                        if (thirdNode != null && thirdNode.getOpcode() == INVOKESPECIAL && thirdNode instanceof MethodInsnNode mNode
                                 && mNode.name.equals(INIT)
                                 && mNode.desc.equals(EMPTY_DESC)
                                 && isTargetDesc(mNode.owner)) {

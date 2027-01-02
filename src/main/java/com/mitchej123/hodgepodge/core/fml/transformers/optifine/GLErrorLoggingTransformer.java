@@ -65,14 +65,17 @@ public class GLErrorLoggingTransformer implements IClassTransformer, Opcodes {
                 list.add(new MethodInsnNode(INVOKESTATIC, "org/lwjgl/opengl/GL11", "glGetError", "()I", false));
                 list.add(new InsnNode(IRETURN));
                 list.add(l1);
-                final Iterator<LocalVariableNode> it = mn.localVariables.iterator();
-                while (it.hasNext()) {
-                    final LocalVariableNode lv = it.next();
-                    if (lv.desc.equals("Ljava/lang/String;")) {
-                        lv.start = l0;
-                        lv.end = l1;
-                    } else {
-                        it.remove();
+                // localVariables is null when the target class was compiled without a LocalVariableTable
+                if (mn.localVariables != null) {
+                    final Iterator<LocalVariableNode> it = mn.localVariables.iterator();
+                    while (it.hasNext()) {
+                        final LocalVariableNode lv = it.next();
+                        if (lv.desc.equals("Ljava/lang/String;")) {
+                            lv.start = l0;
+                            lv.end = l1;
+                        } else {
+                            it.remove();
+                        }
                     }
                 }
             }

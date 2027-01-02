@@ -105,7 +105,7 @@ public final class ModCandidateTransformer implements IClassTransformer, Opcodes
                 final AbstractInsnNode secondNode = node.getNext();
                 if (secondNode instanceof VarInsnNode) {
                     final AbstractInsnNode thirdNode = secondNode.getNext();
-                    if (thirdNode.getOpcode() == INVOKEINTERFACE && thirdNode instanceof MethodInsnNode mn
+                    if (thirdNode != null && thirdNode.getOpcode() == INVOKEINTERFACE && thirdNode instanceof MethodInsnNode mn
                             && mn.owner.equals("java/util/List")
                             && mn.name.equals("add")
                             && mn.desc.equals("(Ljava/lang/Object;)Z")) {
@@ -127,7 +127,7 @@ public final class ModCandidateTransformer implements IClassTransformer, Opcodes
             final AbstractInsnNode node = it.next();
             if (node.getOpcode() == ALOAD && node instanceof VarInsnNode vn && vn.var == 0) {
                 final AbstractInsnNode nextNode = node.getNext();
-                if (nextNode.getOpcode() == GETFIELD && nextNode instanceof FieldInsnNode fn
+                if (nextNode != null && nextNode.getOpcode() == GETFIELD && nextNode instanceof FieldInsnNode fn
                         && fn.owner.equals("cpw/mods/fml/common/discovery/ModCandidate")
                         && fn.name.equals("packages")
                         && fn.desc.equals("Ljava/util/List;")) {

@@ -26,6 +26,8 @@ public class MixinAdvancedSolarPanel {
                             target = "Ladvsolar/common/AdvancedSolarPanel;disableMolecularTransformerRecipe:Z",
                             value = "FIELD")))
     private ItemStack hodgepodge$fixDamage(ItemStack original) {
+        // IC2Items.getItem returns null when the named item is not registered
+        if (original == null || original.getItem() == null) return original;
         // Must be a new ItemStack so the field in Ic2Items is not modified
         return new ItemStack(original.getItem(), 1, 1);
     }

@@ -87,7 +87,8 @@ public class ModAPITransformerSignaturePatch implements IClassTransformer, Opcod
                 MethodInsnNode mn = (MethodInsnNode) insn;
                 if (LIST_OWNER.equals(mn.owner) && LIST_REMOVE_NAME.equals(mn.name)
                         && LIST_REMOVE_DESC.equals(mn.desc)) {
-                    if (insn.getNext().getOpcode() == ISTORE && insn.getPrevious().getOpcode() == ALOAD) {
+                    if (insn.getNext() != null && insn.getNext().getOpcode() == ISTORE
+                            && insn.getPrevious() != null && insn.getPrevious().getOpcode() == ALOAD) {
                         final int boolIndex = ((VarInsnNode) insn.getNext()).var;
                         final LabelNode skip = new LabelNode();
                         final InsnList list = new InsnList();

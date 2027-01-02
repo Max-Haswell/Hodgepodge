@@ -103,7 +103,8 @@ public class SpeedupOreDictionaryTransformer implements IClassTransformer, Opcod
                 HodgepodgeCore.logASM(LOGGER,"Transforming OreDictionary.rebakeMap()");
                 modified |= transformRebakeMapMethod(method);
             }
-            for(LocalVariableNode localVar : method.localVariables) {
+            // localVariables is null when the target class was compiled without a LocalVariableTable
+            if (method.localVariables != null) for(LocalVariableNode localVar : method.localVariables) {
                 if ("Ljava/lang/Integer;".equals(localVar.desc)) {
                     localVar.desc = "I"; // "I" is the descriptor for int
                     // If signature is present, clear it since primitives don't have signatures
@@ -523,7 +524,9 @@ public class SpeedupOreDictionaryTransformer implements IClassTransformer, Opcod
 
         // Clear the existing instructions and local variables
         method.instructions.clear();
-        method.localVariables.clear();
+        // localVariables is null when the target class was compiled without a LocalVariableTable
+        if (method.localVariables == null) method.localVariables = new ArrayList<>();
+        else method.localVariables.clear();
         method.tryCatchBlocks.clear();
 
         // Create new instruction list
