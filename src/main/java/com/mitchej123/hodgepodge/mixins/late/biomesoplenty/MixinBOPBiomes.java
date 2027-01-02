@@ -31,13 +31,13 @@ public class MixinBOPBiomes {
         for (String[] overriddenBiomeNameCandidates : overriddenBiomeNames) {
             final String[] overriddenBiomeNameRemappedCandidates = ObfuscationReflectionHelper
                     .remapFieldNames(biomeGenFields.klass.getName(), overriddenBiomeNameCandidates);
-            final Field foundField = ReflectionHelper
-                    .findField(biomeGenFields.klass, overriddenBiomeNameRemappedCandidates);
-
-            final Fields.ClassFields<BiomeGenBase>.Field<BiomeGenBase> field = biomeGenFields
-                    .getField(Fields.LookupType.PUBLIC, foundField.getName(), BiomeGenBase.class);
-
             try {
+                final Field foundField = ReflectionHelper
+                        .findField(biomeGenFields.klass, overriddenBiomeNameRemappedCandidates);
+
+                final Fields.ClassFields<BiomeGenBase>.Field<BiomeGenBase> field = biomeGenFields
+                        .getField(Fields.LookupType.PUBLIC, foundField.getName(), BiomeGenBase.class);
+
                 BiomeGenBase biomeToOverride = field.getValue(null);
                 if (biomeToOverride != null) {
                     BiomeGenBase newBiome = BOPBiomeManager

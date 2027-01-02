@@ -24,7 +24,7 @@ public class MinecraftMixin {
         int offset = ClientTicker.INSTANCE.getDebugPieTextOffset();
 
         int length = text.length();
-        if (length >= 42) {
+        if (length >= 43) {
             int first = Math.floorMod(offset, length);
             text = text.substring(first) + " " + text.substring(0, first);
 
